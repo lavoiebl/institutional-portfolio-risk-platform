@@ -1,0 +1,25 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "weight_vs_risk",
+  "position": {"x": 32, "y": 256, "z": 4, "height": 424, "width": 592, "tabOrder": 4},
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {"queryState": {
+      "Category": {"projections": [{"field": {"Column": {"Expression": {"SourceRef": {"Entity": "dim_assets"}}, "Property": "ticker"}}, "queryRef": "dim_assets.ticker", "nativeQueryRef": "Ticker", "active": true}]},
+      "Y": {"projections": [
+        {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Risk Contribution Weight"}}, "queryRef": "fact_performance_metrics.Risk Contribution Weight", "nativeQueryRef": "Portfolio Weight"},
+        {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Percent Risk Contribution"}}, "queryRef": "fact_performance_metrics.Percent Risk Contribution", "nativeQueryRef": "Percent Volatility Contribution"}
+      ]},
+      "Tooltips": {"projections": [
+        {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Component Volatility Contribution"}}, "queryRef": "fact_performance_metrics.Component Volatility Contribution", "nativeQueryRef": "Component Volatility"},
+        {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Risk Contribution Inputs"}}, "queryRef": "fact_performance_metrics.Risk Contribution Inputs", "nativeQueryRef": "Model Inputs"}
+      ]}
+    }},
+    "objects": {
+      "categoryAxis": [{"properties": {"showAxisTitle": {"expr": {"Literal": {"Value": "false"}}}}}],
+      "valueAxis": [{"properties": {"showAxisTitle": {"expr": {"Literal": {"Value": "false"}}}}}],
+      "legend": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "position": {"expr": {"Literal": {"Value": "'Top'"}}}, "showTitle": {"expr": {"Literal": {"Value": "false"}}}}}]
+    },
+    "visualContainerObjects": {"title": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "text": {"expr": {"Literal": {"Value": "'Portfolio Weight vs Percent Volatility Contribution'"}}}, "bold": {"expr": {"Literal": {"Value": "true"}}}}}]}
+  }
+}

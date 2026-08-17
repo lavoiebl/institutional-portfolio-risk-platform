@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "drawdown_history",
+  "position": {"x": 640, "y": 256, "z": 6, "height": 200, "width": 608, "tabOrder": 6},
+  "visual": {
+    "visualType": "areaChart",
+    "query": {"queryState": {
+      "Category": {"projections": [{"field": {"Column": {"Expression": {"SourceRef": {"Entity": "dim_dates"}}, "Property": "calendar_date"}}, "queryRef": "dim_dates.calendar_date", "nativeQueryRef": "Date", "active": true}]},
+      "Y": {"projections": [{"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Maximum Drawdown"}}, "queryRef": "fact_performance_metrics.Maximum Drawdown", "nativeQueryRef": "Drawdown"}]},
+      "Tooltips": {"projections": [{"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Recovery Date Tooltip"}}, "queryRef": "fact_performance_metrics.Recovery Date Tooltip", "nativeQueryRef": "Recovery Date"}]}
+    }},
+    "objects": {
+      "categoryAxis": [{"properties": {"showAxisTitle": {"expr": {"Literal": {"Value": "false"}}}}}],
+      "valueAxis": [{"properties": {"showAxisTitle": {"expr": {"Literal": {"Value": "false"}}}}}]
+    },
+    "visualContainerObjects": {"title": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "text": {"expr": {"Literal": {"Value": "'Drawdown History'"}}}, "bold": {"expr": {"Literal": {"Value": "true"}}}}}]}
+  }
+}

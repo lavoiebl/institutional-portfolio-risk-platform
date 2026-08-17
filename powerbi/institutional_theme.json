@@ -1,0 +1,41 @@
+{
+  "name": "Institutional Portfolio Review",
+  "dataColors": [
+    "#17324D",
+    "#2F6B8A",
+    "#4F8F8B",
+    "#B58A3B",
+    "#7A6587",
+    "#A45C40",
+    "#7C8793",
+    "#3F5368"
+  ],
+  "background": "#F5F7FA",
+  "foreground": "#1D2733",
+  "tableAccent": "#2F6B8A",
+  "good": "#4F8F8B",
+  "neutral": "#B58A3B",
+  "bad": "#A45C40",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 28,
+      "color": "#17324D"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#1D2733"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#1D2733"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#3F5368"
+    }
+  }
+}

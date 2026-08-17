@@ -1,0 +1,178 @@
+table fact_var_backtest_summary
+	lineageTag: 05c69f84-a987-4db3-b5b3-f1e5814e22b6
+
+	column portfolio_id
+		dataType: string
+		lineageTag: 25983673-3fcc-448c-a61d-8bfea954fbd2
+		summarizeBy: none
+		sourceColumn: portfolio_id
+
+	column first_forecast_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 7fde95d0-9f7a-4698-aadd-1e8a15921a4b
+		summarizeBy: none
+		sourceColumn: first_forecast_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column last_forecast_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 58c4b36b-5f65-472c-b1be-373c016100af
+		summarizeBy: none
+		sourceColumn: last_forecast_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column model_name
+		dataType: string
+		lineageTag: 1071188c-4cb1-4480-b3e9-e8bdea531081
+		summarizeBy: none
+		sourceColumn: model_name
+
+	column confidence_level
+		dataType: double
+		lineageTag: 09d506c6-8504-43c4-9362-2a1516641f0b
+		summarizeBy: none
+		sourceColumn: confidence_level
+
+	column horizon_days
+		dataType: int64
+		lineageTag: 4950096f-1d60-4788-a5cf-d2b7e26337f4
+		summarizeBy: none
+		sourceColumn: horizon_days
+
+	column observations
+		dataType: int64
+		lineageTag: 94dc7681-0f85-4878-b7e8-b915aab2a1be
+		summarizeBy: none
+		sourceColumn: observations
+
+	column expected_breaches
+		dataType: double
+		lineageTag: 64343156-30f5-4d29-9846-e144a2a15d28
+		summarizeBy: none
+		sourceColumn: expected_breaches
+
+	column observed_breaches
+		dataType: int64
+		lineageTag: 8fdba340-08a4-47e6-9b02-87e74ca29d8a
+		summarizeBy: none
+		sourceColumn: observed_breaches
+
+	column expected_breach_rate
+		dataType: double
+		lineageTag: c81def81-147d-4851-8b82-a6b737fce43f
+		summarizeBy: none
+		sourceColumn: expected_breach_rate
+
+	column observed_breach_rate
+		dataType: double
+		lineageTag: e7de750d-6f07-47ff-8824-722c4e4d9693
+		summarizeBy: none
+		sourceColumn: observed_breach_rate
+
+	column kupiec_lr_statistic
+		dataType: double
+		lineageTag: 9db20173-2514-4bae-a9fa-be72d5eb8020
+		summarizeBy: none
+		sourceColumn: kupiec_lr_statistic
+
+	column kupiec_p_value
+		dataType: double
+		lineageTag: b505331c-8fde-4038-af28-6cff37386e84
+		summarizeBy: none
+		sourceColumn: kupiec_p_value
+
+	column coverage_status
+		dataType: string
+		lineageTag: 71e1904c-1340-40e3-87a8-643ce61d1a68
+		summarizeBy: none
+		sourceColumn: coverage_status
+
+	column average_var_loss
+		dataType: double
+		lineageTag: 50892151-0188-4d32-9379-e0e92eed521a
+		summarizeBy: none
+		sourceColumn: average_var_loss
+
+	column average_expected_shortfall_loss
+		dataType: double
+		lineageTag: ef35ded7-423b-4230-acec-470709e7185d
+		summarizeBy: none
+		sourceColumn: average_expected_shortfall_loss
+
+	column average_breach_loss
+		dataType: double
+		lineageTag: 74e7442f-99bb-4923-bc63-eb967f982680
+		summarizeBy: none
+		sourceColumn: average_breach_loss
+
+	column maximum_realized_loss
+		dataType: double
+		lineageTag: 9984dcb3-036f-4a56-8ec6-19652d145a88
+		summarizeBy: none
+		sourceColumn: maximum_realized_loss
+
+	column reporting_currency
+		dataType: string
+		lineageTag: 76c26409-2ebf-4eac-971b-c286c0d55d7e
+		summarizeBy: none
+		sourceColumn: reporting_currency
+
+	column result_type
+		dataType: string
+		lineageTag: 055315eb-72c4-458a-b25b-751fa03b619d
+		summarizeBy: none
+		sourceColumn: result_type
+
+	column weight_as_of_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 98cec769-3365-48c3-bfe4-2f2cbc9bb3ce
+		summarizeBy: none
+		sourceColumn: weight_as_of_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column rebalancing_assumption
+		dataType: string
+		lineageTag: 8a4ee2fd-9b29-4da9-bb9c-dd53f28a43df
+		summarizeBy: none
+		sourceColumn: rebalancing_assumption
+
+	column sample_mode
+		dataType: string
+		lineageTag: 5e0c1df1-95fd-4b56-b0c8-a629f865c016
+		summarizeBy: none
+		sourceColumn: sample_mode
+
+	column source_var_methodology
+		dataType: string
+		lineageTag: 356252db-1763-4944-9393-0b3039973adc
+		summarizeBy: none
+		sourceColumn: source_var_methodology
+
+	column source_performance_methodology
+		dataType: string
+		lineageTag: b82e2903-14f4-4f21-9815-dfe9b8a3dcd1
+		summarizeBy: none
+		sourceColumn: source_performance_methodology
+
+	column methodology_version
+		dataType: string
+		lineageTag: 36fe6aef-5208-4028-96b4-53b724ddb441
+		summarizeBy: none
+		sourceColumn: methodology_version
+
+	partition fact_var_backtest_summary = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_var_backtest_summary.csv")), [Delimiter = ",", Columns = 26, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"portfolio_id", type text}, {"first_forecast_date", type date}, {"last_forecast_date", type date}, {"model_name", type text}, {"confidence_level", type number}, {"horizon_days", Int64.Type}, {"observations", Int64.Type}, {"expected_breaches", type number}, {"observed_breaches", Int64.Type}, {"expected_breach_rate", type number}, {"observed_breach_rate", type number}, {"kupiec_lr_statistic", type number}, {"kupiec_p_value", type number}, {"coverage_status", type text}, {"average_var_loss", type number}, {"average_expected_shortfall_loss", type number}, {"average_breach_loss", type number}, {"maximum_realized_loss", type number}, {"reporting_currency", type text}, {"result_type", type text}, {"weight_as_of_date", type date}, {"rebalancing_assumption", type text}, {"sample_mode", type text}, {"source_var_methodology", type text}, {"source_performance_methodology", type text}, {"methodology_version", type text}}, "en-CA")
+				in
+					TypedColumns
+

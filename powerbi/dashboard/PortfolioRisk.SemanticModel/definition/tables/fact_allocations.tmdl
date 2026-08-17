@@ -1,0 +1,58 @@
+table fact_allocations
+	lineageTag: cacc6ce8-8e13-42fb-8bd1-26da1b49e619
+
+	column portfolio_id
+		dataType: string
+		lineageTag: 4e7a6041-1605-4f30-ae0d-db2bec3db9e3
+		summarizeBy: none
+		sourceColumn: portfolio_id
+
+	column effective_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 491e8080-c1ac-40bd-b126-b3a773b35afe
+		summarizeBy: none
+		sourceColumn: effective_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column asset_id
+		dataType: string
+		lineageTag: 7d9eda85-3ea7-4bcc-ae89-54fc170dea81
+		summarizeBy: none
+		sourceColumn: asset_id
+
+	column weight
+		dataType: double
+		lineageTag: 4561a38d-bb8f-4f2e-bb2a-fee78c427075
+		summarizeBy: none
+		sourceColumn: weight
+
+	column weight_type
+		dataType: string
+		lineageTag: 37b393c1-2680-49fe-b4d6-b22b225e92d1
+		summarizeBy: none
+		sourceColumn: weight_type
+
+	column base_currency
+		dataType: string
+		lineageTag: 239216ab-e830-4b42-a701-7e13ff90fb3a
+		summarizeBy: none
+		sourceColumn: base_currency
+
+	column methodology_version
+		dataType: string
+		lineageTag: 57c54f64-c47d-48fb-8117-7aa78da9b33d
+		summarizeBy: none
+		sourceColumn: methodology_version
+
+	partition fact_allocations = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_allocations.csv")), [Delimiter = ",", Columns = 7, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"portfolio_id", type text}, {"effective_date", type date}, {"asset_id", type text}, {"weight", type number}, {"weight_type", type text}, {"base_currency", type text}, {"methodology_version", type text}}, "en-CA")
+				in
+					TypedColumns
+

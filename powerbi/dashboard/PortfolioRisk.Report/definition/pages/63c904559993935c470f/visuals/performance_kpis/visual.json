@@ -1,0 +1,93 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "performance_kpis",
+  "position": {
+    "x": 32,
+    "y": 112,
+    "z": 4,
+    "height": 128,
+    "width": 1216,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_performance_metrics"
+                    }
+                  },
+                  "Property": "Total Return"
+                }
+              },
+              "queryRef": "fact_performance_metrics.Total Return",
+              "nativeQueryRef": "Total Return"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_performance_metrics"
+                    }
+                  },
+                  "Property": "Annualized Active Return"
+                }
+              },
+              "queryRef": "fact_performance_metrics.Annualized Active Return",
+              "nativeQueryRef": "Annualized Active Return"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_performance_metrics"
+                    }
+                  },
+                  "Property": "Tracking Error"
+                }
+              },
+              "queryRef": "fact_performance_metrics.Tracking Error",
+              "nativeQueryRef": "Tracking Error"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_performance_metrics"
+                    }
+                  },
+                  "Property": "Information Ratio"
+                }
+              },
+              "queryRef": "fact_performance_metrics.Information Ratio",
+              "nativeQueryRef": "Information Ratio"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_performance_metrics"
+                    }
+                  },
+                  "Property": "Sortino Ratio"
+                }
+              },
+              "queryRef": "fact_performance_metrics.Sortino Ratio",
+              "nativeQueryRef": "Sortino Ratio"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

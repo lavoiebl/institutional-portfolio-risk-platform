@@ -1,0 +1,24 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "scenario_contribution_stack",
+  "position": {"x": 640, "y": 112, "z": 5, "height": 280, "width": 608, "tabOrder": 5},
+  "visual": {
+    "visualType": "columnChart",
+    "query": {"queryState": {
+      "Category": {"projections": [{"field": {"Column": {"Expression": {"SourceRef": {"Entity": "dim_scenarios"}}, "Property": "scenario_name"}}, "queryRef": "dim_scenarios.scenario_name", "nativeQueryRef": "Scenario", "active": true}]},
+      "Series": {"projections": [{"field": {"Column": {"Expression": {"SourceRef": {"Entity": "dim_asset_classes"}}, "Property": "name"}}, "queryRef": "dim_asset_classes.name", "nativeQueryRef": "Asset Class"}]},
+      "Y": {"projections": [{"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Stress Contribution"}}, "queryRef": "fact_performance_metrics.Stress Contribution", "nativeQueryRef": "Contribution"}]},
+      "Tooltips": {"projections": [
+        {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Stress Portfolio Impact"}}, "queryRef": "fact_performance_metrics.Stress Portfolio Impact", "nativeQueryRef": "Portfolio Impact"},
+        {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Stress Scenario Interpretation"}}, "queryRef": "fact_performance_metrics.Stress Scenario Interpretation", "nativeQueryRef": "Scenario Interpretation"},
+        {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Stress Result Lineage"}}, "queryRef": "fact_performance_metrics.Stress Result Lineage", "nativeQueryRef": "Result Lineage"}
+      ]}
+    }},
+    "objects": {
+      "categoryAxis": [{"properties": {"showAxisTitle": {"expr": {"Literal": {"Value": "false"}}}}}],
+      "valueAxis": [{"properties": {"showAxisTitle": {"expr": {"Literal": {"Value": "false"}}}}}],
+      "legend": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "position": {"expr": {"Literal": {"Value": "'Top'"}}}, "showTitle": {"expr": {"Literal": {"Value": "false"}}}, "fontSize": {"expr": {"Literal": {"Value": "6D"}}}}}]
+    },
+    "visualContainerObjects": {"title": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "text": {"expr": {"Literal": {"Value": "'Selected-Portfolio Contribution by Scenario and Asset Class'"}}}, "bold": {"expr": {"Literal": {"Value": "true"}}}}}]}
+  }
+}

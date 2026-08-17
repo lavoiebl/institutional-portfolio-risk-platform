@@ -1,0 +1,32 @@
+table dim_asset_classes
+	lineageTag: 961e9d1a-debe-4cc1-8e90-bf7a4a5ac466
+
+	column asset_class_id
+		dataType: string
+		isKey
+		lineageTag: d33599ad-29f4-444e-b486-32f1bb5e90fe
+		summarizeBy: none
+		sourceColumn: asset_class_id
+
+	column name
+		dataType: string
+		lineageTag: 32d163ab-0b53-4b61-9f0b-14e0d107cf4a
+		summarizeBy: none
+		sourceColumn: name
+
+	column description
+		dataType: string
+		lineageTag: 13c044e1-5b3e-477c-8e89-80897d23d0b6
+		summarizeBy: none
+		sourceColumn: description
+
+	partition dim_asset_classes = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\dim_asset_classes.csv")), [Delimiter = ",", Columns = 3, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"asset_class_id", type text}, {"name", type text}, {"description", type text}}, "en-CA")
+				in
+					TypedColumns
+

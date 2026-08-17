@@ -1,0 +1,233 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "allocation_detail",
+  "position": {
+    "x": 32,
+    "y": 440,
+    "z": 5,
+    "height": 240,
+    "width": 1216,
+    "tabOrder": 5
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_assets"
+                    }
+                  },
+                  "Property": "ticker"
+                }
+              },
+              "queryRef": "dim_assets.ticker",
+              "nativeQueryRef": "Ticker"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_asset_classes"
+                    }
+                  },
+                  "Property": "name"
+                }
+              },
+              "queryRef": "dim_asset_classes.name",
+              "nativeQueryRef": "Asset Class"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_performance_metrics"
+                    }
+                  },
+                  "Property": "Target Allocation Weight"
+                }
+              },
+              "queryRef": "fact_performance_metrics.Target Allocation Weight",
+              "nativeQueryRef": "Target"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_performance_metrics"
+                    }
+                  },
+                  "Property": "Current Modeled Weight"
+                }
+              },
+              "queryRef": "fact_performance_metrics.Current Modeled Weight",
+              "nativeQueryRef": "Modeled Current"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_performance_metrics"
+                    }
+                  },
+                  "Property": "Allocation Drift"
+                }
+              },
+              "queryRef": "fact_performance_metrics.Allocation Drift",
+              "nativeQueryRef": "Drift"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_performance_metrics"
+                    }
+                  },
+                  "Property": "Allocation Construction Method"
+                }
+              },
+              "queryRef": "fact_performance_metrics.Allocation Construction Method",
+              "nativeQueryRef": "Construction"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_performance_metrics"
+                    }
+                  },
+                  "Property": "Allocation Effective Date"
+                }
+              },
+              "queryRef": "fact_performance_metrics.Allocation Effective Date",
+              "nativeQueryRef": "Effective Date"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_performance_metrics"
+                    }
+                  },
+                  "Property": "Allocation Currency"
+                }
+              },
+              "queryRef": "fact_performance_metrics.Allocation Currency",
+              "nativeQueryRef": "Currency"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_performance_metrics"
+                    }
+                  },
+                  "Property": "Allocation Methodology"
+                }
+              },
+              "queryRef": "fact_performance_metrics.Allocation Methodology",
+              "nativeQueryRef": "Methodology"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Allocation Detail and Audit Lineage'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

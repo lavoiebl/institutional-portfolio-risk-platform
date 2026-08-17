@@ -1,0 +1,22 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "stress_matrix",
+  "position": {"x": 32, "y": 408, "z": 6, "height": 272, "width": 1216, "tabOrder": 6},
+  "visual": {
+    "visualType": "matrix",
+    "query": {"queryState": {
+      "Rows": {"projections": [{"field": {"Column": {"Expression": {"SourceRef": {"Entity": "dim_scenarios"}}, "Property": "scenario_name"}}, "queryRef": "dim_scenarios.scenario_name", "nativeQueryRef": "Scenario", "active": true}]},
+      "Columns": {"projections": [{"field": {"Column": {"Expression": {"SourceRef": {"Entity": "dim_portfolio_comparison"}}, "Property": "portfolio_name"}}, "queryRef": "dim_portfolio_comparison.portfolio_name", "nativeQueryRef": "Portfolio"}]},
+      "Values": {"projections": [{"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Stress Impact Display"}}, "queryRef": "fact_performance_metrics.Stress Impact Display", "nativeQueryRef": "Impact"}]}
+    }},
+    "objects": {
+      "general": [{
+        "properties": {
+          "rowSubtotals": {"expr": {"Literal": {"Value": "false"}}},
+          "columnSubtotals": {"expr": {"Literal": {"Value": "false"}}}
+        }
+      }]
+    },
+    "visualContainerObjects": {"title": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "text": {"expr": {"Literal": {"Value": "'Signed Stress Impact Matrix | Exact Values; \u25b2 Gains, \u25bc Losses'"}}}, "bold": {"expr": {"Literal": {"Value": "true"}}}}}]}
+  }
+}

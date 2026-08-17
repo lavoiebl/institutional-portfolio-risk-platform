@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "PortfolioRisk"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ca8dc40d-d8d6-4c4b-a2fa-320ba9a8074e"
+  }
+}

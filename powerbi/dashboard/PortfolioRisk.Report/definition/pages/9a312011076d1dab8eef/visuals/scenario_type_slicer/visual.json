@@ -1,0 +1,14 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "scenario_type_slicer",
+  "position": {"x": 768, "y": 16, "z": 2, "height": 80, "width": 232, "tabOrder": 2},
+  "visual": {
+    "visualType": "slicer",
+    "query": {"queryState": {"Values": {"projections": [{"field": {"Column": {"Expression": {"SourceRef": {"Entity": "dim_scenarios"}}, "Property": "scenario_type"}}, "queryRef": "dim_scenarios.scenario_type", "nativeQueryRef": "scenario_type", "active": true}]}}},
+    "objects": {
+      "data": [{"properties": {"mode": {"expr": {"Literal": {"Value": "'Dropdown'"}}}}}],
+      "header": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "text": {"expr": {"Literal": {"Value": "'Scenario Type'"}}}}}],
+      "general": [{"properties": {"filter": {"filter": {"Version": 2, "From": [{"Name": "s", "Entity": "dim_scenarios", "Type": 0}], "Where": [{"Condition": {"In": {"Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "s"}}, "Property": "scenario_type"}}], "Values": [[{"Literal": {"Value": "'HYPOTHETICAL'"}}]]}}}]}}}}]
+    }
+  }
+}

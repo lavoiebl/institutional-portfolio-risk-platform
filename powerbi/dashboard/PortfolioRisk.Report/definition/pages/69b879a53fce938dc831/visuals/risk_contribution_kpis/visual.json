@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "risk_contribution_kpis",
+  "position": {"x": 32, "y": 112, "z": 3, "height": 128, "width": 1216, "tabOrder": 3},
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {"queryState": {"Data": {"projections": [
+      {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Portfolio Volatility Estimate"}}, "queryRef": "fact_performance_metrics.Portfolio Volatility Estimate", "nativeQueryRef": "Portfolio Volatility Estimate"},
+      {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Largest Risk Contribution"}}, "queryRef": "fact_performance_metrics.Largest Risk Contribution", "nativeQueryRef": "Largest Risk Share"},
+      {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Largest Risk Contributor"}}, "queryRef": "fact_performance_metrics.Largest Risk Contributor", "nativeQueryRef": "Largest Risk Contributor"}
+    ]}}}
+  }
+}

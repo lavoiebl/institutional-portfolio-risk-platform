@@ -1,0 +1,152 @@
+relationship ce9ce980-5c6c-5db2-b51f-e7f6b79f82d0
+	fromColumn: dim_assets.asset_class_id
+	toColumn: dim_asset_classes.asset_class_id
+
+relationship 05144a68-81a5-5a56-bfec-3ed2461fd598
+	fromColumn: fact_allocations.portfolio_id
+	toColumn: dim_portfolios.portfolio_id
+
+relationship 89c079d9-6ceb-51a2-b14d-0dc4fac1dd55
+	fromColumn: fact_daily_returns.portfolio_id
+	toColumn: dim_portfolios.portfolio_id
+
+relationship 41d86d57-e541-5403-8002-93ae909e5e40
+	fromColumn: fact_monthly_returns.portfolio_id
+	toColumn: dim_portfolios.portfolio_id
+
+relationship 0bcf17f9-ed16-53d3-aa91-cb992d27695c
+	fromColumn: fact_performance_metrics.portfolio_id
+	toColumn: dim_portfolios.portfolio_id
+
+relationship ca7f89eb-6670-5915-9fcc-3e50d41daf11
+	fromColumn: fact_drawdowns.portfolio_id
+	toColumn: dim_portfolios.portfolio_id
+
+relationship 169687ed-5b24-5c23-9d6f-4200eb7b1a11
+	fromColumn: fact_rolling_risk.portfolio_id
+	toColumn: dim_portfolios.portfolio_id
+
+relationship 051fd7d2-a326-5cd0-9635-7df649b34bfd
+	fromColumn: fact_var_backtests.portfolio_id
+	toColumn: dim_portfolios.portfolio_id
+
+relationship bbf36d0a-5b7d-558f-9b49-c2af9231d537
+	fromColumn: fact_var_backtest_summary.portfolio_id
+	toColumn: dim_portfolios.portfolio_id
+
+relationship d4a38804-2969-58bd-924c-74f86dd17ced
+	fromColumn: fact_risk_contributions.portfolio_id
+	toColumn: dim_portfolios.portfolio_id
+
+relationship a2c72569-6e5f-50ca-9855-f1594499239d
+	fromColumn: fact_stress_tests.portfolio_id
+	toColumn: dim_portfolios.portfolio_id
+
+relationship a0027be5-b8dc-52aa-93a7-4982e134fbcf
+	fromColumn: fact_rebalance_runs.portfolio_id
+	toColumn: dim_portfolios.portfolio_id
+
+relationship 396609e0-d37c-58a5-b666-14ba1d5a0e6d
+	fromColumn: fact_allocations.asset_id
+	toColumn: dim_assets.asset_id
+
+relationship e6685a41-be26-5be2-b864-5b620a938ed6
+	fromColumn: fact_risk_contributions.asset_id
+	toColumn: dim_assets.asset_id
+
+relationship eadd0ffc-b235-537c-ad7a-b41fb0fe7ca6
+	fromColumn: fact_stress_tests.asset_id
+	toColumn: dim_assets.asset_id
+
+relationship 65cd36df-10fc-5379-897d-043eb4a28967
+	fromColumn: fact_rebalance_trades.asset_id
+	toColumn: dim_assets.asset_id
+
+relationship adec58cb-3f2e-50b7-8885-0a6516d36d8b
+	fromColumn: fact_stress_tests.scenario_id
+	toColumn: dim_scenarios.scenario_id
+
+relationship 25adc3aa-6481-51b1-9529-aa01ec8873d6
+	fromColumn: fact_allocations.effective_date
+	toColumn: dim_dates.calendar_date
+
+relationship 24472252-cd5d-5b4c-94e1-d2c8466e9b43
+	fromColumn: fact_daily_returns.return_date
+	toColumn: dim_dates.calendar_date
+
+relationship 8ca35fc8-1c0f-5273-8199-f035718d5870
+	fromColumn: fact_monthly_returns.month_start
+	toColumn: dim_dates.calendar_date
+
+relationship aaaf652b-c9e8-5e52-b1ab-015e2a20564d
+	fromColumn: fact_performance_metrics.as_of_date
+	toColumn: dim_dates.calendar_date
+
+relationship 92613a52-d34a-59d9-a641-68648a534177
+	fromColumn: fact_drawdowns.drawdown_date
+	toColumn: dim_dates.calendar_date
+
+relationship 2a187c3d-4470-55c2-a80d-7e0294cc63bc
+	fromColumn: fact_rolling_risk.metric_date
+	toColumn: dim_dates.calendar_date
+
+relationship a91dae62-5fdd-5fdf-8d34-0526fa1e4cfc
+	fromColumn: fact_var_backtests.forecast_date
+	toColumn: dim_dates.calendar_date
+
+relationship cbdb0140-195d-5e6b-80ff-2d11d7e359c4
+	fromColumn: fact_var_backtest_summary.last_forecast_date
+	toColumn: dim_dates.calendar_date
+
+relationship 53204c16-7998-5413-b566-1ed543083dcb
+	fromColumn: fact_risk_contributions.as_of_date
+	toColumn: dim_dates.calendar_date
+
+relationship 1c391429-164e-55f6-b6bf-35117f3355fe
+	fromColumn: fact_rebalance_runs.as_of_date
+	toColumn: dim_dates.calendar_date
+
+relationship a8fde23b-c4c4-5204-b566-5f0131d88885
+	fromColumn: fact_rebalance_trades.rebalance_run_id
+	toColumn: fact_rebalance_runs.rebalance_run_id
+
+relationship 81b055a6-8955-53ad-b6bf-9be517fa084d
+	fromColumn: fact_daily_returns.sample_mode
+	toColumn: dim_sample_modes.sample_mode
+
+relationship a276a80e-1d48-584d-9877-b6cef8b6edee
+	fromColumn: fact_monthly_returns.sample_mode
+	toColumn: dim_sample_modes.sample_mode
+
+relationship 01c8c92e-2eb2-5cba-a26c-f8330ef3e14c
+	fromColumn: fact_performance_metrics.sample_mode
+	toColumn: dim_sample_modes.sample_mode
+
+relationship 9d21d56d-4516-59d0-9d35-eecf08219e27
+	fromColumn: fact_drawdowns.sample_mode
+	toColumn: dim_sample_modes.sample_mode
+
+relationship ecb849c9-4c8b-5e6f-a3d2-63bda76e7904
+	fromColumn: fact_rolling_risk.sample_mode
+	toColumn: dim_sample_modes.sample_mode
+
+relationship 27cf76b5-e469-5169-81a5-c5e15a214818
+	fromColumn: fact_var_backtests.sample_mode
+	toColumn: dim_sample_modes.sample_mode
+
+relationship 7b85d030-672f-5d6f-ae8a-170096a07da8
+	fromColumn: fact_var_backtest_summary.sample_mode
+	toColumn: dim_sample_modes.sample_mode
+
+relationship 140f076f-2b74-534b-803f-ece887798b3f
+	fromColumn: fact_risk_contributions.sample_mode
+	toColumn: dim_sample_modes.sample_mode
+
+relationship 1369c26b-1b61-5132-89ac-364434f38823
+	fromColumn: fact_stress_tests.sample_mode
+	toColumn: dim_sample_modes.sample_mode
+
+relationship ee7092d9-20d8-5ac1-867d-e25c1800f632
+	fromColumn: fact_rebalance_runs.sample_mode
+	toColumn: dim_sample_modes.sample_mode
+

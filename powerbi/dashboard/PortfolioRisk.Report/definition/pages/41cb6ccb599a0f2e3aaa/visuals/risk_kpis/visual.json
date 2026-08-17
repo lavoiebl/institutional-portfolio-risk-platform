@@ -1,0 +1,20 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "risk_kpis",
+  "position": {"x": 32, "y": 112, "z": 4, "height": 128, "width": 1216, "tabOrder": 4},
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {"queryState": {"Data": {"projections": [
+      {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Annualized Volatility"}}, "queryRef": "fact_performance_metrics.Annualized Volatility", "nativeQueryRef": "Annualized Volatility", "displayName": "Volatility"},
+      {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Downside Deviation"}}, "queryRef": "fact_performance_metrics.Downside Deviation", "nativeQueryRef": "Downside Deviation", "displayName": "Downside Deviation"},
+      {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Latest VaR Loss"}}, "queryRef": "fact_performance_metrics.Latest VaR Loss", "nativeQueryRef": "95% 1D VaR Loss", "displayName": "95% 1D VaR Loss"},
+      {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Latest Expected Shortfall Loss"}}, "queryRef": "fact_performance_metrics.Latest Expected Shortfall Loss", "nativeQueryRef": "95% 1D Expected Shortfall", "displayName": "95% 1D ES Loss"},
+      {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Observed VaR Breach Rate"}}, "queryRef": "fact_performance_metrics.Observed VaR Breach Rate", "nativeQueryRef": "Observed Breach Rate", "displayName": "VaR Breach Rate"},
+      {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Kupiec P Value"}}, "queryRef": "fact_performance_metrics.Kupiec P Value", "nativeQueryRef": "Kupiec P Value", "displayName": "Kupiec P Value"}
+    ]}}},
+    "objects": {
+      "value": [{"properties": {"fontSize": {"expr": {"Literal": {"Value": "16D"}}}}}],
+      "label": [{"properties": {"fontSize": {"expr": {"Literal": {"Value": "8D"}}}}}]
+    }
+  }
+}

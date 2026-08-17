@@ -1,0 +1,103 @@
+table fact_rolling_risk
+	lineageTag: 4f31a876-5ccd-4502-b561-a74a0568c4cd
+
+	column portfolio_id
+		dataType: string
+		lineageTag: b72ab6c9-e275-4f8d-aa07-0973d2f52106
+		summarizeBy: none
+		sourceColumn: portfolio_id
+
+	column metric_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 0046c977-a338-4031-b6d7-1944c5c93c42
+		summarizeBy: none
+		sourceColumn: metric_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column window_days
+		dataType: int64
+		lineageTag: b8168345-4fc1-41bf-b14e-e68367b52519
+		summarizeBy: none
+		sourceColumn: window_days
+
+	column metric_name
+		dataType: string
+		lineageTag: ad3d786e-0e9a-4d96-8bf2-7b50e66fb546
+		summarizeBy: none
+		sourceColumn: metric_name
+
+	column metric_value
+		dataType: double
+		lineageTag: de92e158-7f82-40a6-8b5f-32b2e0f7b99e
+		summarizeBy: none
+		sourceColumn: metric_value
+
+	column metric_unit
+		dataType: string
+		lineageTag: 72ea3f88-edbd-4ee8-a369-1761f5ba1a8e
+		summarizeBy: none
+		sourceColumn: metric_unit
+
+	column annualization_factor
+		dataType: int64
+		lineageTag: f934839b-7831-4824-8a3f-c583e5925e73
+		summarizeBy: none
+		sourceColumn: annualization_factor
+
+	column reporting_currency
+		dataType: string
+		lineageTag: 2fe28edf-14cd-4f0a-a10e-0781f38ba521
+		summarizeBy: none
+		sourceColumn: reporting_currency
+
+	column result_type
+		dataType: string
+		lineageTag: 014c6d2c-1d5c-4c39-bb51-050f9e3c857e
+		summarizeBy: none
+		sourceColumn: result_type
+
+	column weight_as_of_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 996d5310-81d4-47b0-8272-5d2428127e1f
+		summarizeBy: none
+		sourceColumn: weight_as_of_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column rebalancing_assumption
+		dataType: string
+		lineageTag: 8ee77c7f-9dd5-42b3-a4db-ca6334e51da7
+		summarizeBy: none
+		sourceColumn: rebalancing_assumption
+
+	column sample_mode
+		dataType: string
+		lineageTag: 548c37ac-0234-44c4-b16c-ce930a5eb41c
+		summarizeBy: none
+		sourceColumn: sample_mode
+
+	column source_methodology_version
+		dataType: string
+		lineageTag: dbb370e6-7c0c-4e66-ae52-48ed4846dd88
+		summarizeBy: none
+		sourceColumn: source_methodology_version
+
+	column methodology_version
+		dataType: string
+		lineageTag: ea2579e7-89ad-4b0f-9630-19320221b631
+		summarizeBy: none
+		sourceColumn: methodology_version
+
+	partition fact_rolling_risk = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_rolling_risk.csv")), [Delimiter = ",", Columns = 14, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"portfolio_id", type text}, {"metric_date", type date}, {"window_days", Int64.Type}, {"metric_name", type text}, {"metric_value", type number}, {"metric_unit", type text}, {"annualization_factor", Int64.Type}, {"reporting_currency", type text}, {"result_type", type text}, {"weight_as_of_date", type date}, {"rebalancing_assumption", type text}, {"sample_mode", type text}, {"source_methodology_version", type text}, {"methodology_version", type text}}, "en-CA")
+				in
+					TypedColumns
+

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "kpi_downside",
+  "position": {
+    "x": 32,
+    "y": 256,
+    "z": 4,
+    "height": 128,
+    "width": 1216,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_performance_metrics"
+                    }
+                  },
+                  "Property": "Maximum Drawdown"
+                }
+              },
+              "queryRef": "fact_performance_metrics.Maximum Drawdown",
+              "nativeQueryRef": "Maximum Drawdown"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_performance_metrics"
+                    }
+                  },
+                  "Property": "Latest VaR Loss"
+                }
+              },
+              "queryRef": "fact_performance_metrics.Latest VaR Loss",
+              "nativeQueryRef": "Latest VaR Loss"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_performance_metrics"
+                    }
+                  },
+                  "Property": "Latest Expected Shortfall Loss"
+                }
+              },
+              "queryRef": "fact_performance_metrics.Latest Expected Shortfall Loss",
+              "nativeQueryRef": "Latest Expected Shortfall Loss"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

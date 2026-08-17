@@ -1,0 +1,23 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "var_breaches",
+  "position": {"x": 32, "y": 472, "z": 7, "height": 208, "width": 1216, "tabOrder": 7},
+  "visual": {
+    "visualType": "lineClusteredColumnComboChart",
+    "query": {"queryState": {
+      "Category": {"projections": [{"field": {"Column": {"Expression": {"SourceRef": {"Entity": "dim_dates"}}, "Property": "calendar_date"}}, "queryRef": "dim_dates.calendar_date", "nativeQueryRef": "Forecast Date", "active": true}]},
+      "Y": {"projections": [{"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Breach Loss Marker"}}, "queryRef": "fact_performance_metrics.Breach Loss Marker", "nativeQueryRef": "Breach"}]},
+      "Y2": {"projections": [
+        {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Daily Realized Loss"}}, "queryRef": "fact_performance_metrics.Daily Realized Loss", "nativeQueryRef": "Realized Loss"},
+        {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Daily VaR Loss"}}, "queryRef": "fact_performance_metrics.Daily VaR Loss", "nativeQueryRef": "95% 1D VaR Loss"}
+      ]}
+    }},
+    "objects": {
+      "categoryAxis": [{"properties": {"showAxisTitle": {"expr": {"Literal": {"Value": "false"}}}}}],
+      "valueAxis": [{"properties": {"showAxisTitle": {"expr": {"Literal": {"Value": "false"}}}}}],
+      "legend": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "position": {"expr": {"Literal": {"Value": "'Top'"}}}, "showTitle": {"expr": {"Literal": {"Value": "false"}}}}}],
+      "labels": [{"properties": {"show": {"expr": {"Literal": {"Value": "false"}}}}}]
+    },
+    "visualContainerObjects": {"title": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "text": {"expr": {"Literal": {"Value": "'Realized Loss vs 95% One-Day VaR | Breaches Shown as Bars'"}}}, "bold": {"expr": {"Literal": {"Value": "true"}}}}}]}
+  }
+}

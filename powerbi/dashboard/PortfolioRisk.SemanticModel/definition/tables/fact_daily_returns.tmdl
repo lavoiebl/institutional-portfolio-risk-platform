@@ -1,0 +1,91 @@
+table fact_daily_returns
+	lineageTag: 6dda3b82-57c8-4087-a35c-3516975b28ed
+
+	column portfolio_id
+		dataType: string
+		lineageTag: 4eb3fb19-1fad-41c7-82c9-dca5d1650f62
+		summarizeBy: none
+		sourceColumn: portfolio_id
+
+	column benchmark_portfolio_id
+		dataType: string
+		lineageTag: 603f1a97-363e-40c3-b96c-3c66d19bb77c
+		summarizeBy: none
+		sourceColumn: benchmark_portfolio_id
+
+	column return_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 193988d1-1f7b-404e-829b-026a4c27768a
+		summarizeBy: none
+		sourceColumn: return_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column portfolio_return
+		dataType: double
+		lineageTag: cee007b5-aa15-46f9-913f-ad4a58453fa2
+		summarizeBy: none
+		sourceColumn: portfolio_return
+
+	column benchmark_return
+		dataType: double
+		lineageTag: a6cd2bf7-60ef-4ced-8caa-419f8774c6ab
+		summarizeBy: none
+		sourceColumn: benchmark_return
+
+	column active_return
+		dataType: double
+		lineageTag: 3dba342b-c45b-493d-b6fe-d60232144f3e
+		summarizeBy: none
+		sourceColumn: active_return
+
+	column reporting_currency
+		dataType: string
+		lineageTag: 1928d52d-b7c6-4ded-b82a-40ac80b41d7b
+		summarizeBy: none
+		sourceColumn: reporting_currency
+
+	column result_type
+		dataType: string
+		lineageTag: 5a71f818-f3d8-4faf-9479-31b5ee7c55ce
+		summarizeBy: none
+		sourceColumn: result_type
+
+	column weight_as_of_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 8090b16f-784e-4f9d-bc03-f856b00a05b5
+		summarizeBy: none
+		sourceColumn: weight_as_of_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column rebalancing_assumption
+		dataType: string
+		lineageTag: 4e013f4e-2208-43a8-91aa-cb033bd8428b
+		summarizeBy: none
+		sourceColumn: rebalancing_assumption
+
+	column sample_mode
+		dataType: string
+		lineageTag: 491352a6-71e5-4e00-bf13-6638a8ac8dc8
+		summarizeBy: none
+		sourceColumn: sample_mode
+
+	column methodology_version
+		dataType: string
+		lineageTag: 50b1c5f4-8c08-48a6-9313-f0888b714d43
+		summarizeBy: none
+		sourceColumn: methodology_version
+
+	partition fact_daily_returns = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_daily_returns.csv")), [Delimiter = ",", Columns = 12, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"portfolio_id", type text}, {"benchmark_portfolio_id", type text}, {"return_date", type date}, {"portfolio_return", type number}, {"benchmark_return", type number}, {"active_return", type number}, {"reporting_currency", type text}, {"result_type", type text}, {"weight_as_of_date", type date}, {"rebalancing_assumption", type text}, {"sample_mode", type text}, {"methodology_version", type text}}, "en-CA")
+				in
+					TypedColumns
+

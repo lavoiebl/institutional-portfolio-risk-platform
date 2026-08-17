@@ -1,0 +1,65 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "kpi_performance",
+  "position": {
+    "x": 32,
+    "y": 112,
+    "z": 3,
+    "height": 128,
+    "width": 1216,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_performance_metrics"
+                    }
+                  },
+                  "Property": "Annualized Return"
+                }
+              },
+              "queryRef": "fact_performance_metrics.Annualized Return",
+              "nativeQueryRef": "Annualized Return"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_performance_metrics"
+                    }
+                  },
+                  "Property": "Annualized Volatility"
+                }
+              },
+              "queryRef": "fact_performance_metrics.Annualized Volatility",
+              "nativeQueryRef": "Annualized Volatility"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_performance_metrics"
+                    }
+                  },
+                  "Property": "Sharpe Ratio"
+                }
+              },
+              "queryRef": "fact_performance_metrics.Sharpe Ratio",
+              "nativeQueryRef": "Sharpe Ratio"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

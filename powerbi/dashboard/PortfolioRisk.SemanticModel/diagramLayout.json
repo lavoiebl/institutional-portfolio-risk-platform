@@ -1,0 +1,250 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1159.5242018236847,
+            "y": -50
+          },
+          "nodeIndex": "dim_asset_classes",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1396.2306829180691,
+            "y": 157.16091978650002
+          },
+          "nodeIndex": "dim_assets",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 518.38234771858083,
+            "y": 825.22829184481839
+          },
+          "nodeIndex": "dim_dates",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 877.73090931812612,
+            "y": 745.30005546047289
+          },
+          "nodeIndex": "dim_portfolios",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2047.2856564087681,
+            "y": -20.213044174030756
+          },
+          "nodeIndex": "dim_scenarios",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1167.6049059597767,
+            "y": 533.950704374816
+          },
+          "nodeIndex": "fact_allocations",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 744.7110427498277,
+            "y": 1378.7619463933972
+          },
+          "nodeIndex": "fact_daily_returns",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 158.98902865907871,
+            "y": 1187.8966435471968
+          },
+          "nodeIndex": "fact_drawdowns",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 830.67590068358709
+          },
+          "nodeIndex": "fact_monthly_returns",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1034.3215370857258,
+            "y": 1109.0815933730678
+          },
+          "nodeIndex": "fact_performance_metrics",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1324.2287896224257,
+            "y": 838.61474938921447
+          },
+          "nodeIndex": "fact_rebalance_runs",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1901.5343965506365,
+            "y": 335.10607464787358
+          },
+          "nodeIndex": "fact_rebalance_trades",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 872.74332798576074,
+            "y": 116.39015612772823
+          },
+          "nodeIndex": "fact_risk_contributions",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 591.56300342640293,
+            "y": 471.97887739487737
+          },
+          "nodeIndex": "fact_rolling_risk",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1614.1186470732187,
+            "y": 607.01905904116029
+          },
+          "nodeIndex": "fact_stress_tests",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1268.2864641755755,
+            "y": 1463.4415956978596
+          },
+          "nodeIndex": "fact_var_backtest_summary",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 232.19627749188817,
+            "y": 473.46325173674654
+          },
+          "nodeIndex": "fact_var_backtests",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2281.2856564087679,
+            "y": 854.72079784892981
+          },
+          "nodeIndex": "dim_sample_modes",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2515.2856564087679,
+            "y": 830.72079784892981
+          },
+          "nodeIndex": "dim_portfolio_comparison",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

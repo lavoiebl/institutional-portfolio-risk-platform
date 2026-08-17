@@ -1,0 +1,103 @@
+table fact_rebalance_trades
+	lineageTag: ffec7669-6034-4763-a8d2-4d843ae49e6e
+
+	column rebalance_run_id
+		dataType: string
+		lineageTag: 8824281e-d800-44bb-b9d4-5db0fc1b7504
+		summarizeBy: none
+		sourceColumn: rebalance_run_id
+
+	column portfolio_id
+		dataType: string
+		lineageTag: 45ef6531-6ff4-4517-b08b-3bf46cc8a341
+		summarizeBy: none
+		sourceColumn: portfolio_id
+
+	column asset_id
+		dataType: string
+		lineageTag: 494c18e5-5249-4c43-860b-6e447ccc66e1
+		summarizeBy: none
+		sourceColumn: asset_id
+
+	column current_weight
+		dataType: double
+		lineageTag: bc926f7f-439b-478a-9c62-5e6dca15075a
+		summarizeBy: none
+		sourceColumn: current_weight
+
+	column target_weight
+		dataType: double
+		lineageTag: 8e735e8a-82f9-4199-9164-b4095830c965
+		summarizeBy: none
+		sourceColumn: target_weight
+
+	column lower_band
+		dataType: double
+		lineageTag: 6a112f96-30b9-4817-b8fd-66f64b63bdd4
+		summarizeBy: none
+		sourceColumn: lower_band
+
+	column upper_band
+		dataType: double
+		lineageTag: 06a3f7e8-f6db-4f95-8e08-0e597070604a
+		summarizeBy: none
+		sourceColumn: upper_band
+
+	column breach_flag
+		dataType: boolean
+		lineageTag: b08d4ef0-cad5-49ac-9304-747f3fc6a4db
+		summarizeBy: none
+		sourceColumn: breach_flag
+
+	column trade_weight
+		dataType: double
+		lineageTag: 5d6d044d-3a7b-43c3-b512-8dd2fb4053dc
+		summarizeBy: none
+		sourceColumn: trade_weight
+
+	column post_trade_weight
+		dataType: double
+		lineageTag: 75520dbf-9e50-44d8-bf37-65b1b443d69e
+		summarizeBy: none
+		sourceColumn: post_trade_weight
+
+	column action
+		dataType: string
+		lineageTag: fa0d407a-dad3-424f-9e6f-e85a8c25166a
+		summarizeBy: none
+		sourceColumn: action
+
+	column estimated_cost
+		dataType: double
+		lineageTag: 607c2233-22b5-4901-98a9-f5dcd4c913f7
+		summarizeBy: none
+		sourceColumn: estimated_cost
+
+	column cost_bps
+		dataType: double
+		lineageTag: c85209c1-2a4c-455c-9831-ac21c02fcdf8
+		summarizeBy: none
+		sourceColumn: cost_bps
+
+	column reporting_currency
+		dataType: string
+		lineageTag: 9c8b2554-e905-479c-95a5-0b6632b586fa
+		summarizeBy: none
+		sourceColumn: reporting_currency
+
+	column methodology_version
+		dataType: string
+		lineageTag: 0e557f14-02c3-435f-9567-3b839faea865
+		summarizeBy: none
+		sourceColumn: methodology_version
+
+	partition fact_rebalance_trades = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_rebalance_trades.csv")), [Delimiter = ",", Columns = 15, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"rebalance_run_id", type text}, {"portfolio_id", type text}, {"asset_id", type text}, {"current_weight", type number}, {"target_weight", type number}, {"lower_band", type number}, {"upper_band", type number}, {"breach_flag", type logical}, {"trade_weight", type number}, {"post_trade_weight", type number}, {"action", type text}, {"estimated_cost", type number}, {"cost_bps", type number}, {"reporting_currency", type text}, {"methodology_version", type text}}, "en-CA")
+				in
+					TypedColumns
+

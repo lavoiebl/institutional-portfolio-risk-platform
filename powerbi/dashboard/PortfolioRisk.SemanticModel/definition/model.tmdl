@@ -1,0 +1,36 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-CA
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["dim_assets","dim_asset_classes","dim_dates","dim_portfolios","dim_scenarios","fact_allocations","fact_daily_returns","fact_drawdowns","fact_monthly_returns","fact_performance_metrics","fact_rebalance_runs","fact_rebalance_trades","fact_risk_contributions","fact_rolling_risk","fact_stress_tests","fact_var_backtests","fact_var_backtest_summary","ExportFolder","dim_sample_modes","dim_portfolio_comparison"]
+
+ref table dim_assets
+ref table dim_asset_classes
+ref table dim_dates
+ref table dim_portfolios
+ref table dim_scenarios
+ref table fact_allocations
+ref table fact_daily_returns
+ref table fact_drawdowns
+ref table fact_monthly_returns
+ref table fact_performance_metrics
+ref table fact_rebalance_runs
+ref table fact_rebalance_trades
+ref table fact_risk_contributions
+ref table fact_rolling_risk
+ref table fact_stress_tests
+ref table fact_var_backtests
+ref table fact_var_backtest_summary
+ref table dim_sample_modes
+ref table dim_portfolio_comparison
+
+ref cultureInfo en-US
+

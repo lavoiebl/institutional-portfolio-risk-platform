@@ -1,0 +1,109 @@
+table fact_drawdowns
+	lineageTag: ef509797-31a3-4fe9-b261-ae218c3dbefc
+
+	column portfolio_id
+		dataType: string
+		lineageTag: 0f3e5411-042b-4c9f-afc3-f099867e4a85
+		summarizeBy: none
+		sourceColumn: portfolio_id
+
+	column drawdown_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: a670141a-b46c-4188-b64f-7c2c8e2f77ba
+		summarizeBy: none
+		sourceColumn: drawdown_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column wealth_index
+		dataType: double
+		lineageTag: a9b7c149-b3d0-43b6-b9bf-045df94d7245
+		summarizeBy: none
+		sourceColumn: wealth_index
+
+	column running_peak
+		dataType: double
+		lineageTag: 2c1d9cd3-9916-48a3-b365-b32fe9e2d97d
+		summarizeBy: none
+		sourceColumn: running_peak
+
+	column drawdown
+		dataType: double
+		lineageTag: 60e2fd4b-7476-42b6-bd0f-ae38fb5f4c2d
+		summarizeBy: none
+		sourceColumn: drawdown
+
+	column peak_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: e851bd70-0f44-4c6a-b13d-36c89ac9b255
+		summarizeBy: none
+		sourceColumn: peak_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column recovery_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: e48c04a5-1825-4757-a9be-1d96ae74b6c8
+		summarizeBy: none
+		sourceColumn: recovery_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column reporting_currency
+		dataType: string
+		lineageTag: c0896998-cbea-4290-ac2d-6d9db680c604
+		summarizeBy: none
+		sourceColumn: reporting_currency
+
+	column result_type
+		dataType: string
+		lineageTag: 1dcaf39b-48d4-46f1-8e3c-fbc1e872df7f
+		summarizeBy: none
+		sourceColumn: result_type
+
+	column weight_as_of_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: debdf904-87ec-4716-ab1f-3c12e51f9b33
+		summarizeBy: none
+		sourceColumn: weight_as_of_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column rebalancing_assumption
+		dataType: string
+		lineageTag: 97690fa0-fea5-40d6-8902-854fde120dc9
+		summarizeBy: none
+		sourceColumn: rebalancing_assumption
+
+	column sample_mode
+		dataType: string
+		lineageTag: ec89a5ae-44ee-40d3-87de-e769006e9ac2
+		summarizeBy: none
+		sourceColumn: sample_mode
+
+	column source_methodology_version
+		dataType: string
+		lineageTag: 3efe63eb-9fc7-4b97-a0e9-1f5ac26d265c
+		summarizeBy: none
+		sourceColumn: source_methodology_version
+
+	column methodology_version
+		dataType: string
+		lineageTag: 57fc6b47-c645-4e0b-a440-fe88f886dce9
+		summarizeBy: none
+		sourceColumn: methodology_version
+
+	partition fact_drawdowns = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_drawdowns.csv")), [Delimiter = ",", Columns = 14, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"portfolio_id", type text}, {"drawdown_date", type date}, {"wealth_index", type number}, {"running_peak", type number}, {"drawdown", type number}, {"peak_date", type date}, {"recovery_date", type date}, {"reporting_currency", type text}, {"result_type", type text}, {"weight_as_of_date", type date}, {"rebalancing_assumption", type text}, {"sample_mode", type text}, {"source_methodology_version", type text}, {"methodology_version", type text}}, "en-CA")
+				in
+					TypedColumns
+

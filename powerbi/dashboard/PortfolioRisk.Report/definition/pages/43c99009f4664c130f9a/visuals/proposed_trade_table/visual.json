@@ -1,0 +1,21 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "proposed_trade_table",
+  "position": {"x": 640, "y": 256, "z": 5, "height": 424, "width": 608, "tabOrder": 5},
+  "visual": {
+    "visualType": "tableEx",
+    "query": {"queryState": {"Values": {"projections": [
+      {"field": {"Column": {"Expression": {"SourceRef": {"Entity": "dim_assets"}}, "Property": "ticker"}}, "queryRef": "dim_assets.ticker", "nativeQueryRef": "Ticker"},
+      {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Proposed Trade Weight"}}, "queryRef": "fact_performance_metrics.Proposed Trade Weight", "nativeQueryRef": "Proposed Trade"},
+      {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Rebalance Action"}}, "queryRef": "fact_performance_metrics.Rebalance Action", "nativeQueryRef": "Action"},
+      {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Rebalance Breach Status"}}, "queryRef": "fact_performance_metrics.Rebalance Breach Status", "nativeQueryRef": "Band Status"},
+      {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Trade Cost Bps"}}, "queryRef": "fact_performance_metrics.Trade Cost Bps", "nativeQueryRef": "Cost bps"}
+    ]}}},
+    "objects": {
+      "columnHeaders": [{"properties": {"fontSize": {"expr": {"Literal": {"Value": "8D"}}}, "bold": {"expr": {"Literal": {"Value": "true"}}}}}],
+      "values": [{"properties": {"fontSize": {"expr": {"Literal": {"Value": "8D"}}}}}],
+      "grid": [{"properties": {"rowPadding": {"expr": {"Literal": {"Value": "4D"}}}}}]
+    },
+    "visualContainerObjects": {"title": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "text": {"expr": {"Literal": {"Value": "'Proposed Trade Detail | Recommendation Only; Not Approved or Executed'"}}}, "bold": {"expr": {"Literal": {"Value": "true"}}}}}]}
+  }
+}

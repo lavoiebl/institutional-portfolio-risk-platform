@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "PortfolioRisk"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d63395d7-5665-41dc-b855-bba3e8fea1e8"
+  }
+}

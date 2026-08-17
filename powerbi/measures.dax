@@ -1,0 +1,501 @@
+// Presentation-only DAX. Finance definitions remain governed upstream in Python and SQL.
+
+measure 'Annualized Return' =
+    CALCULATE (
+        MAX ( fact_performance_metrics[metric_value] ),
+        KEEPFILTERS ( fact_performance_metrics[metric_name] = "ANNUALIZED_RETURN" )
+    )
+formatString: "0.00%;-0.00%;0.00%"
+
+measure 'Annualized Volatility' =
+    CALCULATE (
+        MAX ( fact_performance_metrics[metric_value] ),
+        KEEPFILTERS ( fact_performance_metrics[metric_name] = "ANNUALIZED_VOLATILITY" )
+    )
+formatString: "0.00%"
+
+measure 'Downside Deviation' =
+    CALCULATE (
+        MAX ( fact_performance_metrics[metric_value] ),
+        KEEPFILTERS ( fact_performance_metrics[metric_name] = "DOWNSIDE_DEVIATION" )
+    )
+formatString: "0.00%"
+
+measure 'Rolling Volatility 63D' =
+    CALCULATE (
+        MAX ( fact_rolling_risk[metric_value] ),
+        KEEPFILTERS ( fact_rolling_risk[metric_name] = "ANNUALIZED_VOLATILITY" ),
+        KEEPFILTERS ( fact_rolling_risk[window_days] = 63 )
+    )
+formatString: "0.00%"
+
+measure 'Rolling Volatility 252D' =
+    CALCULATE (
+        MAX ( fact_rolling_risk[metric_value] ),
+        KEEPFILTERS ( fact_rolling_risk[metric_name] = "ANNUALIZED_VOLATILITY" ),
+        KEEPFILTERS ( fact_rolling_risk[window_days] = 252 )
+    )
+formatString: "0.00%"
+
+measure 'Sharpe Ratio' =
+    CALCULATE (
+        MAX ( fact_performance_metrics[metric_value] ),
+        KEEPFILTERS ( fact_performance_metrics[metric_name] = "SHARPE_RATIO" )
+    )
+formatString: "0.00"
+
+measure 'Sortino Ratio' =
+    CALCULATE (
+        MAX ( fact_performance_metrics[metric_value] ),
+        KEEPFILTERS ( fact_performance_metrics[metric_name] = "SORTINO_RATIO" )
+    )
+formatString: "0.00"
+
+measure 'Tracking Error' =
+    CALCULATE (
+        MAX ( fact_performance_metrics[metric_value] ),
+        KEEPFILTERS ( fact_performance_metrics[metric_name] = "TRACKING_ERROR" )
+    )
+formatString: "0.00%"
+
+measure 'Information Ratio' =
+    CALCULATE (
+        MAX ( fact_performance_metrics[metric_value] ),
+        KEEPFILTERS ( fact_performance_metrics[metric_name] = "INFORMATION_RATIO" )
+    )
+formatString: "0.00"
+
+measure 'Total Return' =
+    CALCULATE (
+        MAX ( fact_performance_metrics[metric_value] ),
+        KEEPFILTERS ( fact_performance_metrics[metric_name] = "TOTAL_RETURN" )
+    )
+formatString: "0.0%"
+
+measure 'Annualized Active Return' =
+    CALCULATE (
+        MAX ( fact_performance_metrics[metric_value] ),
+        KEEPFILTERS ( fact_performance_metrics[metric_name] = "ANNUALIZED_ACTIVE_RETURN" )
+    )
+formatString: "+0.00%;-0.00%;0.00%"
+
+measure 'Maximum Drawdown' =
+    MIN ( fact_drawdowns[drawdown] )
+formatString: "0.00%;-0.00%;0.00%"
+
+measure 'Monthly Portfolio Return' =
+    MAX ( fact_monthly_returns[portfolio_return] )
+formatString: "0.00%;-0.00%;0.00%"
+
+measure 'Monthly Benchmark Return' =
+    MAX ( fact_monthly_returns[benchmark_return] )
+formatString: "0.00%;-0.00%;0.00%"
+
+measure 'Cumulative Portfolio Growth' =
+    VAR CurrentDate = MAX ( dim_dates[calendar_date] )
+    RETURN
+        PRODUCTX (
+            FILTER ( ALLSELECTED ( dim_dates[calendar_date] ), dim_dates[calendar_date] <= CurrentDate ),
+            1 + CALCULATE ( MAX ( fact_daily_returns[portfolio_return] ) )
+        ) - 1
+formatString: "0.0%"
+
+measure 'Cumulative Benchmark Growth' =
+    VAR CurrentDate = MAX ( dim_dates[calendar_date] )
+    RETURN
+        PRODUCTX (
+            FILTER ( ALLSELECTED ( dim_dates[calendar_date] ), dim_dates[calendar_date] <= CurrentDate ),
+            1 + CALCULATE ( MAX ( fact_daily_returns[benchmark_return] ) )
+        ) - 1
+formatString: "0.0%"
+
+measure 'Latest VaR Loss' =
+    VAR LatestDate = MAX ( fact_var_backtests[forecast_date] )
+    RETURN CALCULATE ( MAX ( fact_var_backtests[var_loss] ), fact_var_backtests[forecast_date] = LatestDate )
+formatString: "0.00%"
+
+measure 'Latest Expected Shortfall Loss' =
+    VAR LatestDate = MAX ( fact_var_backtests[forecast_date] )
+    RETURN CALCULATE ( MAX ( fact_var_backtests[expected_shortfall_loss] ), fact_var_backtests[forecast_date] = LatestDate )
+formatString: "0.00%"
+
+measure 'Daily Realized Loss' =
+    MAX ( fact_var_backtests[realized_loss] )
+formatString: "0.00%;-0.00%;0.00%"
+
+measure 'Daily VaR Loss' =
+    MAX ( fact_var_backtests[var_loss] )
+formatString: "0.00%"
+
+measure 'Breach Loss Marker' =
+    IF (
+        SELECTEDVALUE ( fact_var_backtests[breach_flag], FALSE () ),
+        [Daily Realized Loss],
+        BLANK ()
+    )
+formatString: "0.00%"
+
+measure 'Observed VaR Breach Rate' =
+    MAX ( fact_var_backtest_summary[observed_breach_rate] )
+formatString: "0.00%"
+
+measure 'Kupiec P Value' =
+    MAX ( fact_var_backtest_summary[kupiec_p_value] )
+formatString: "0.000"
+
+measure 'Recovery Date Tooltip' =
+    VAR RecoveryDate =
+        SELECTEDVALUE ( fact_drawdowns[recovery_date] )
+    RETURN
+        IF (
+            ISBLANK ( RecoveryDate ),
+            "Not recovered by analysis date",
+            FORMAT ( RecoveryDate, "yyyy-mm-dd" )
+        )
+
+measure 'VaR Coverage Interpretation' =
+    VAR CoverageStatus =
+        SELECTEDVALUE ( fact_var_backtest_summary[coverage_status], "MULTIPLE_RESULTS" )
+    RETURN
+        SWITCH (
+            CoverageStatus,
+            "NOT_REJECTED_5_PERCENT",
+                "Not rejected (5%) | coverage only; not model approval",
+            "REJECTED_5_PERCENT",
+                "Rejected (5%) | coverage only; not model approval",
+            "Multiple results | coverage only; not model approval"
+        )
+
+measure 'Allocation Weight' =
+    SUM ( fact_allocations[weight] )
+formatString: "0.00%"
+
+measure 'Current Modeled Weight' =
+    IF (
+        NOT ISBLANK ( [Allocation Weight] ),
+        SUM ( fact_rebalance_trades[current_weight] )
+    )
+formatString: "0.00%"
+
+measure 'Target Rebalance Weight' =
+    IF (
+        NOT ISBLANK ( [Allocation Weight] ),
+        SUM ( fact_rebalance_trades[target_weight] )
+    )
+formatString: "0.00%"
+
+measure 'Target Allocation Weight' =
+    [Allocation Weight]
+formatString: "0.00%"
+
+measure 'Allocation Drift' =
+    [Current Modeled Weight] - [Target Rebalance Weight]
+formatString: "+0.00%;-0.00%;0.00%"
+
+measure 'Lower Allocation Band' =
+    MAX ( fact_rebalance_trades[lower_band] )
+formatString: "0.00%"
+
+measure 'Upper Allocation Band' =
+    MAX ( fact_rebalance_trades[upper_band] )
+formatString: "0.00%"
+
+measure 'Comparison Sleeve Weight' =
+    VAR ComparisonPortfolio =
+        SELECTEDVALUE ( dim_portfolio_comparison[portfolio_id] )
+    RETURN
+        CALCULATE (
+            [Allocation Weight],
+            REMOVEFILTERS ( dim_portfolios ),
+            TREATAS ( { ComparisonPortfolio }, dim_portfolios[portfolio_id] )
+        )
+formatString: "0.00%"
+
+measure 'Allocation Snapshot Lineage' =
+    VAR SnapshotType =
+        SELECTEDVALUE ( fact_rebalance_runs[snapshot_type], "MULTIPLE_SNAPSHOTS" )
+    VAR AsOfDate =
+        SELECTEDVALUE ( fact_rebalance_runs[as_of_date] )
+    VAR Currency =
+        SELECTEDVALUE ( fact_rebalance_runs[reporting_currency], "MULTI_CURRENCY" )
+    RETURN
+        SWITCH (
+            SnapshotType,
+            "HYPOTHETICAL_NO_TRADE_DRIFT", "Modeled current",
+            SnapshotType
+        )
+            & " | " & Currency & " | "
+            & IF ( ISBLANK ( AsOfDate ), "n/a", FORMAT ( AsOfDate, "yyyy-mm-dd" ) )
+
+measure 'Selected Proxy Name' =
+    SELECTEDVALUE ( dim_assets[asset_name], "Multiple proxies" )
+
+measure 'Selected Asset Class' =
+    SELECTEDVALUE ( dim_asset_classes[name], "Multiple sleeves" )
+
+measure 'Selected Trading Currency' =
+    SELECTEDVALUE ( dim_assets[trading_currency], "Multiple currencies" )
+
+measure 'Allocation Construction Method' =
+    IF (
+        NOT ISBLANK ( [Allocation Weight] ),
+        SELECTEDVALUE ( dim_portfolios[construction_method], "Multiple methods" )
+    )
+
+measure 'Allocation Effective Date' =
+    VAR EffectiveDate =
+        SELECTEDVALUE ( fact_allocations[effective_date] )
+    RETURN
+        IF (
+            NOT ISBLANK ( [Allocation Weight] ),
+            IF ( ISBLANK ( EffectiveDate ), "n/a", FORMAT ( EffectiveDate, "yyyy-mm-dd" ) )
+        )
+
+measure 'Allocation Currency' =
+    IF (
+        NOT ISBLANK ( [Allocation Weight] ),
+        SELECTEDVALUE ( fact_allocations[base_currency], "Multiple currencies" )
+    )
+
+measure 'Allocation Methodology' =
+    IF (
+        NOT ISBLANK ( [Allocation Weight] ),
+        SELECTEDVALUE ( fact_allocations[methodology_version], "Multiple methodologies" )
+    )
+
+measure 'Risk Contribution Weight' =
+    MAX ( fact_risk_contributions[weight] )
+formatString: "0.00%"
+
+measure 'Percent Risk Contribution' =
+    MAX ( fact_risk_contributions[pct_contribution] )
+formatString: "0.00%;-0.00%;0.00%"
+
+measure 'Portfolio Volatility Estimate' =
+    MAX ( fact_risk_contributions[portfolio_volatility] )
+formatString: "0.00%"
+
+measure 'Component Volatility Contribution' =
+    SUM ( fact_risk_contributions[component_contribution] )
+formatString: "0.00%;-0.00%;0.00%"
+
+measure 'Largest Risk Contribution' =
+    MAXX (
+        ALLSELECTED ( dim_assets[ticker] ),
+        CALCULATE ( [Percent Risk Contribution] )
+    )
+formatString: "0.00%;-0.00%;0.00%"
+
+measure 'Largest Risk Contributor' =
+    VAR TopContributor =
+        TOPN (
+            1,
+            ALLSELECTED ( dim_assets[ticker] ),
+            [Percent Risk Contribution],
+            DESC,
+            dim_assets[ticker],
+            ASC
+        )
+    RETURN
+        CONCATENATEX (
+            TopContributor,
+            dim_assets[ticker] & " | " & FORMAT ( [Percent Risk Contribution], "0.00%" )
+        )
+
+measure 'Risk Contribution Inputs' =
+    VAR Lookback =
+        SELECTEDVALUE ( fact_risk_contributions[lookback_observations] )
+    VAR Observations =
+        SELECTEDVALUE ( fact_risk_contributions[observation_count] )
+    VAR Shrinkage =
+        SELECTEDVALUE ( fact_risk_contributions[diagonal_shrinkage] )
+    VAR Annualization =
+        SELECTEDVALUE ( fact_risk_contributions[annualization_factor] )
+    VAR SampleMode =
+        SELECTEDVALUE ( fact_risk_contributions[sample_mode], "Multiple samples" )
+    VAR ResultType =
+        SELECTEDVALUE ( fact_risk_contributions[result_type], "Multiple result types" )
+    RETURN
+        "Window "
+            & FORMAT ( Lookback, "0" )
+            & " | observations "
+            & FORMAT ( Observations, "0" )
+            & " | shrinkage "
+            & FORMAT ( Shrinkage, "0%" )
+            & " | annualization "
+            & FORMAT ( Annualization, "0" )
+            & " | "
+            & SampleMode
+            & " | "
+            & ResultType
+
+measure 'Stress Portfolio Impact' =
+    MAX ( fact_stress_tests[portfolio_impact] )
+formatString: "0.00%;-0.00%;0.00%"
+
+measure 'Comparison Stress Portfolio Impact' =
+    CALCULATE (
+        [Stress Portfolio Impact],
+        REMOVEFILTERS ( dim_portfolios ),
+        TREATAS (
+            VALUES ( dim_portfolio_comparison[portfolio_id] ),
+            fact_stress_tests[portfolio_id]
+        )
+    )
+formatString: "0.00%;-0.00%;0.00%"
+
+measure 'Stress Scenario Interpretation' =
+    VAR ScenarioType =
+        SELECTEDVALUE ( dim_scenarios[scenario_type], "MULTIPLE" )
+    VAR HistoricalStart =
+        SELECTEDVALUE ( dim_scenarios[historical_start_date] )
+    VAR HistoricalEnd =
+        SELECTEDVALUE ( dim_scenarios[historical_end_date] )
+    RETURN
+        SWITCH (
+            ScenarioType,
+            "HYPOTHETICAL",
+                "Illustrative shock assumptions | not a forecast",
+            "HISTORICAL",
+                IF (
+                    NOT ISBLANK ( HistoricalStart ) && NOT ISBLANK ( HistoricalEnd ),
+                    "Observed window | "
+                        & FORMAT ( HistoricalStart, "yyyy-mm-dd" )
+                        & " to "
+                        & FORMAT ( HistoricalEnd, "yyyy-mm-dd" ),
+                    "Observed historical windows | hover a scenario for dates"
+                ),
+            "Mixed historical and illustrative scenarios"
+        )
+
+measure 'Stress Result Lineage' =
+    SELECTEDVALUE ( fact_stress_tests[result_type], "Multiple result types" )
+        & " | "
+        & SELECTEDVALUE ( fact_stress_tests[reporting_currency], "Multiple currencies" )
+        & " | "
+        & SELECTEDVALUE ( fact_stress_tests[calculation_method], "Multiple methods" )
+
+measure 'Stress Impact Display' =
+    VAR Impact =
+        [Comparison Stress Portfolio Impact]
+    RETURN
+        IF (
+            ISBLANK ( Impact ),
+            BLANK (),
+            SWITCH (
+                TRUE (),
+                Impact < 0, UNICHAR ( 9660 ) & " " & FORMAT ( Impact, "-0.00%" ),
+                Impact > 0, UNICHAR ( 9650 ) & " " & FORMAT ( Impact, "+0.00%" ),
+                UNICHAR ( 8226 ) & " 0.00%"
+            )
+        )
+
+measure 'Stress Contribution' =
+    SUM ( fact_stress_tests[contribution] )
+formatString: "0.00%;-0.00%;0.00%"
+
+measure 'Rebalance Turnover' =
+    MAX ( fact_rebalance_runs[turnover] )
+formatString: "0.00%"
+
+measure 'Rebalance Estimated Cost' =
+    MAX ( fact_rebalance_runs[estimated_cost] )
+formatString: "0.0000%"
+
+measure 'Rebalance Estimated Cost Bps' =
+    [Rebalance Estimated Cost] * 10000
+formatString: "0.00 ""bps"""
+
+measure 'Rebalance Status' =
+    SELECTEDVALUE ( fact_rebalance_runs[status], "MULTIPLE_STATUSES" )
+
+measure 'Pre-Trade Volatility' =
+    MAX ( fact_rebalance_runs[pre_trade_volatility] )
+formatString: "0.00%"
+
+measure 'Post-Trade Volatility' =
+    MAX ( fact_rebalance_runs[post_trade_volatility] )
+formatString: "0.00%"
+
+measure 'Breached Sleeves' =
+    MAX ( fact_rebalance_runs[breach_count] )
+formatString: "0"
+
+measure 'Proposed Trade Weight' =
+    SUM ( fact_rebalance_trades[trade_weight] )
+formatString: "+0.00%;-0.00%;0.00%"
+
+measure 'Rebalance Action' =
+    IF (
+        ISINSCOPE ( dim_assets[ticker] ),
+        SELECTEDVALUE ( fact_rebalance_trades[action], "MULTIPLE_ACTIONS" )
+    )
+
+measure 'Trade Cost Bps' =
+    IF (
+        ISINSCOPE ( dim_assets[ticker] ),
+        MAX ( fact_rebalance_trades[cost_bps] )
+    )
+formatString: "0.00 ""bps"""
+
+measure 'Trade Estimated Cost' =
+    SUM ( fact_rebalance_trades[estimated_cost] )
+formatString: "0.0000%"
+
+measure 'Rebalance Breach Status' =
+    IF (
+        ISINSCOPE ( dim_assets[ticker] ),
+        IF (
+            SELECTEDVALUE ( fact_rebalance_trades[breach_flag], FALSE () ),
+            "BREACH",
+            "Within band"
+        )
+    )
+
+measure 'Comparison Annualized Return' =
+    VAR ComparisonPortfolio =
+        SELECTEDVALUE ( dim_portfolio_comparison[portfolio_id] )
+    RETURN
+        CALCULATE (
+            [Annualized Return],
+            REMOVEFILTERS ( dim_portfolios ),
+            TREATAS ( { ComparisonPortfolio }, dim_portfolios[portfolio_id] )
+        )
+formatString: "0.00%;-0.00%;0.00%"
+
+measure 'Comparison Annualized Volatility' =
+    VAR ComparisonPortfolio =
+        SELECTEDVALUE ( dim_portfolio_comparison[portfolio_id] )
+    RETURN
+        CALCULATE (
+            [Annualized Volatility],
+            REMOVEFILTERS ( dim_portfolios ),
+            TREATAS ( { ComparisonPortfolio }, dim_portfolios[portfolio_id] )
+        )
+formatString: "0.00%"
+
+measure 'Rebalance Recommendation' =
+    SELECTEDVALUE ( fact_rebalance_runs[recommendation], "MULTIPLE_RESULTS" )
+
+measure 'VaR Coverage Status' =
+    SELECTEDVALUE ( fact_var_backtest_summary[coverage_status], "MULTIPLE_RESULTS" )
+
+measure 'Result Lineage' =
+    VAR ResultType =
+        SELECTEDVALUE ( fact_performance_metrics[result_type], "MIXED_RESULTS" )
+    VAR ResultLabel =
+        SWITCH (
+            ResultType,
+            "HYPOTHETICAL_STATIC_BACKCAST", "Hypothetical static",
+            "IN_SAMPLE_OPTIMIZED_BACKCAST", "In-sample optimized",
+            "HYPOTHETICAL_RULE_BASED_BACKCAST", "Rule-based hypothetical",
+            ResultType
+        )
+    VAR Currency =
+        SELECTEDVALUE ( fact_performance_metrics[reporting_currency], "MULTI_CURRENCY" )
+    VAR Annualization =
+        SELECTEDVALUE ( fact_performance_metrics[annualization_factor] )
+    RETURN
+        ResultLabel & " | " & Currency & " | "
+            & IF ( ISBLANK ( Annualization ), "n/a", FORMAT ( Annualization, "0" ) )
+            & "d"

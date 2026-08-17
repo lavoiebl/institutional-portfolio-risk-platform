@@ -1,0 +1,166 @@
+table fact_rebalance_runs
+	lineageTag: f10f424d-a7f5-48df-a816-45885394dec5
+
+	column rebalance_run_id
+		dataType: string
+		lineageTag: 4f47ba90-f5fd-42dd-8ac4-b09231bd118a
+		summarizeBy: none
+		sourceColumn: rebalance_run_id
+
+	column portfolio_id
+		dataType: string
+		lineageTag: b2e0de1b-4386-49fc-b390-0f2329cf12d7
+		summarizeBy: none
+		sourceColumn: portfolio_id
+
+	column as_of_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 2e65fe83-b8ec-411c-96f0-71d70ef0a174
+		summarizeBy: none
+		sourceColumn: as_of_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column status
+		dataType: string
+		lineageTag: b3fa1d78-0735-4389-9d18-6dddc8102431
+		summarizeBy: none
+		sourceColumn: status
+
+	column recommendation
+		dataType: string
+		lineageTag: 06ae1556-b35c-4a32-9b8e-178a3eefb0ab
+		summarizeBy: none
+		sourceColumn: recommendation
+
+	column rule_version
+		dataType: string
+		lineageTag: be813c2d-b7f3-475c-b57e-dde7dbfd91bb
+		summarizeBy: none
+		sourceColumn: rule_version
+
+	column drift_return_start_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: b391d5d7-4d8b-4bc7-afb7-4f7a31663b50
+		summarizeBy: none
+		sourceColumn: drift_return_start_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column drift_observation_count
+		dataType: int64
+		lineageTag: 5ff4ac95-f146-4ff3-af0b-1698cb875dd3
+		summarizeBy: none
+		sourceColumn: drift_observation_count
+
+	column snapshot_type
+		dataType: string
+		lineageTag: ff8b5e7e-70a1-4cb5-9d00-c3ed0a63f169
+		summarizeBy: none
+		sourceColumn: snapshot_type
+
+	column sample_mode
+		dataType: string
+		lineageTag: 6732cd2f-d2d3-4b27-8014-dbf4b607be23
+		summarizeBy: none
+		sourceColumn: sample_mode
+
+	column result_type
+		dataType: string
+		lineageTag: 9563b3e8-6056-4a6a-8172-de1c66877129
+		summarizeBy: none
+		sourceColumn: result_type
+
+	column weight_as_of_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 374fbde2-22a8-404e-9fc5-b786dfe533f0
+		summarizeBy: none
+		sourceColumn: weight_as_of_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column source_methodology_version
+		dataType: string
+		lineageTag: 425418ce-22cb-4e99-806b-56c21512fe14
+		summarizeBy: none
+		sourceColumn: source_methodology_version
+
+	column drift_method
+		dataType: string
+		lineageTag: ab4c0cde-1399-42aa-88b9-76e9b3e99c1e
+		summarizeBy: none
+		sourceColumn: drift_method
+
+	column breach_count
+		dataType: int64
+		lineageTag: 227c7e3a-6bc3-4180-bc0b-177e7de1ab68
+		summarizeBy: none
+		sourceColumn: breach_count
+
+	column turnover
+		dataType: double
+		lineageTag: 1debe39b-477b-4adc-a737-a1626647cece
+		summarizeBy: none
+		sourceColumn: turnover
+
+	column estimated_cost
+		dataType: double
+		lineageTag: 43a23cc4-582f-4fae-9dd9-d395a1bec6fd
+		summarizeBy: none
+		sourceColumn: estimated_cost
+
+	column pre_trade_volatility
+		dataType: double
+		lineageTag: 1565ab26-0b16-4b62-adad-6d52a22057ba
+		summarizeBy: none
+		sourceColumn: pre_trade_volatility
+
+	column post_trade_volatility
+		dataType: double
+		lineageTag: a0f0dd20-24cb-44cc-9d67-5f1f4c019322
+		summarizeBy: none
+		sourceColumn: post_trade_volatility
+
+	column covariance_lookback
+		dataType: int64
+		lineageTag: e3f728ff-0460-4084-814b-4b5c927d3b59
+		summarizeBy: none
+		sourceColumn: covariance_lookback
+
+	column covariance_shrinkage
+		dataType: double
+		lineageTag: 7c80fa76-2ef7-4bda-9df1-3027410ce504
+		summarizeBy: none
+		sourceColumn: covariance_shrinkage
+
+	column annualization_factor
+		dataType: int64
+		lineageTag: d918d849-8350-4cf5-9997-7552e1089b30
+		summarizeBy: none
+		sourceColumn: annualization_factor
+
+	column reporting_currency
+		dataType: string
+		lineageTag: b21aff94-90a0-40e8-bc7a-28012b83b0ab
+		summarizeBy: none
+		sourceColumn: reporting_currency
+
+	column methodology_version
+		dataType: string
+		lineageTag: c37b0b38-54c3-4a15-ba16-edd34578dc01
+		summarizeBy: none
+		sourceColumn: methodology_version
+
+	partition fact_rebalance_runs = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_rebalance_runs.csv")), [Delimiter = ",", Columns = 24, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"rebalance_run_id", type text}, {"portfolio_id", type text}, {"as_of_date", type date}, {"status", type text}, {"recommendation", type text}, {"rule_version", type text}, {"drift_return_start_date", type date}, {"drift_observation_count", Int64.Type}, {"snapshot_type", type text}, {"sample_mode", type text}, {"result_type", type text}, {"weight_as_of_date", type date}, {"source_methodology_version", type text}, {"drift_method", type text}, {"breach_count", Int64.Type}, {"turnover", type number}, {"estimated_cost", type number}, {"pre_trade_volatility", type number}, {"post_trade_volatility", type number}, {"covariance_lookback", Int64.Type}, {"covariance_shrinkage", type number}, {"annualization_factor", Int64.Type}, {"reporting_currency", type text}, {"methodology_version", type text}}, "en-CA")
+				in
+					TypedColumns
+

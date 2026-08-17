@@ -1,0 +1,19 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "rebalance_kpis",
+  "position": {"x": 32, "y": 112, "z": 3, "height": 128, "width": 1216, "tabOrder": 3},
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {"queryState": {"Data": {"projections": [
+      {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Breached Sleeves"}}, "queryRef": "fact_performance_metrics.Breached Sleeves", "nativeQueryRef": "Breaches"},
+      {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Rebalance Turnover"}}, "queryRef": "fact_performance_metrics.Rebalance Turnover", "nativeQueryRef": "Turnover"},
+      {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Rebalance Estimated Cost Bps"}}, "queryRef": "fact_performance_metrics.Rebalance Estimated Cost Bps", "nativeQueryRef": "Cost bps", "displayName": "Estimated Cost (bps)"},
+      {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Pre-Trade Volatility"}}, "queryRef": "fact_performance_metrics.Pre-Trade Volatility", "nativeQueryRef": "Pre-Trade Volatility"},
+      {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Post-Trade Volatility"}}, "queryRef": "fact_performance_metrics.Post-Trade Volatility", "nativeQueryRef": "Post-Trade Volatility"}
+    ]}}},
+    "objects": {
+      "value": [{"properties": {"fontSize": {"expr": {"Literal": {"Value": "14D"}}}}}],
+      "label": [{"properties": {"fontSize": {"expr": {"Literal": {"Value": "8D"}}}}}]
+    }
+  }
+}

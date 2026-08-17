@@ -1,0 +1,80 @@
+table dim_scenarios
+	lineageTag: b8ec5276-25e5-4c99-85f6-cff3b8993271
+
+	column scenario_id
+		dataType: string
+		isKey
+		lineageTag: f90ceefd-2108-4aca-bdbc-f03f227643cf
+		summarizeBy: none
+		sourceColumn: scenario_id
+
+	column scenario_name
+		dataType: string
+		lineageTag: f9e2474b-9917-4e7d-9b56-e021e37753eb
+		summarizeBy: none
+		sourceColumn: scenario_name
+
+	column scenario_type
+		dataType: string
+		lineageTag: 725dbba8-9d15-409f-a16a-8f81038e9309
+		summarizeBy: none
+		sourceColumn: scenario_type
+
+	column version
+		dataType: string
+		lineageTag: 7ba0e518-b482-48ba-870e-9eaacd7e08e4
+		summarizeBy: none
+		sourceColumn: version
+
+	column description
+		dataType: string
+		lineageTag: a823f31f-8433-4100-9ecc-cb10fd559ba2
+		summarizeBy: none
+		sourceColumn: description
+
+	column historical_start_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: baa5ef13-0151-4a83-b3bb-6903b183acc5
+		summarizeBy: none
+		sourceColumn: historical_start_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column historical_end_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: c9c73edc-7db1-481c-bacc-8d0bdb61b7cd
+		summarizeBy: none
+		sourceColumn: historical_end_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column reporting_currency
+		dataType: string
+		lineageTag: 9eedb6b7-a35f-4846-a8ee-ccf2a7ead29c
+		summarizeBy: none
+		sourceColumn: reporting_currency
+
+	column calculation_method
+		dataType: string
+		lineageTag: fa54bb9e-c2e0-4cfc-b0d4-02b71e8b69cb
+		summarizeBy: none
+		sourceColumn: calculation_method
+
+	column methodology_version
+		dataType: string
+		lineageTag: 7f8020d1-70c4-42a0-a1f1-fcfb8566af3f
+		summarizeBy: none
+		sourceColumn: methodology_version
+
+	partition dim_scenarios = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\dim_scenarios.csv")), [Delimiter = ",", Columns = 10, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"scenario_id", type text}, {"scenario_name", type text}, {"scenario_type", type text}, {"version", type text}, {"description", type text}, {"historical_start_date", type date}, {"historical_end_date", type date}, {"reporting_currency", type text}, {"calculation_method", type text}, {"methodology_version", type text}}, "en-CA")
+				in
+					TypedColumns
+

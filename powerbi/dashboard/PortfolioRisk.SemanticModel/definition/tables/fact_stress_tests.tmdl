@@ -1,0 +1,106 @@
+table fact_stress_tests
+	lineageTag: 6773e301-429d-4224-a3f0-e7b523ed500d
+
+	column scenario_id
+		dataType: string
+		lineageTag: f56a61bc-5d0f-4a3d-8404-8a3b61bacc60
+		summarizeBy: none
+		sourceColumn: scenario_id
+
+	column portfolio_id
+		dataType: string
+		lineageTag: c7d1d98e-09b6-4373-a50d-cb83c6dca967
+		summarizeBy: none
+		sourceColumn: portfolio_id
+
+	column asset_id
+		dataType: string
+		lineageTag: c58bdf46-ec0e-409b-96f4-0bc3685a5e14
+		summarizeBy: none
+		sourceColumn: asset_id
+
+	column weight
+		dataType: double
+		lineageTag: 5461c0f4-b2b1-4ce4-954f-8b779a031161
+		summarizeBy: none
+		sourceColumn: weight
+
+	column asset_impact
+		dataType: double
+		lineageTag: 2ce7a481-7678-4b0e-aa5c-45e94fefc8d7
+		summarizeBy: none
+		sourceColumn: asset_impact
+
+	column contribution
+		dataType: double
+		lineageTag: 18c2c912-e726-4791-9bc3-8b285a2070c7
+		summarizeBy: none
+		sourceColumn: contribution
+
+	column portfolio_impact
+		dataType: double
+		lineageTag: 4cf27c9d-2c80-4d70-a06a-c8a3aec268a9
+		summarizeBy: none
+		sourceColumn: portfolio_impact
+
+	column impact_type
+		dataType: string
+		lineageTag: 7997e1bf-08fa-45f9-8c1e-90035dc562f7
+		summarizeBy: none
+		sourceColumn: impact_type
+
+	column reporting_currency
+		dataType: string
+		lineageTag: 0c04a2a5-574c-4bc0-b233-8ac02f3fab94
+		summarizeBy: none
+		sourceColumn: reporting_currency
+
+	column result_type
+		dataType: string
+		lineageTag: 45b2f960-6a3b-4c44-81fa-33d8144c8bf4
+		summarizeBy: none
+		sourceColumn: result_type
+
+	column weight_as_of_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: ee78a9af-eddf-4c1e-b48f-6bcbd28ed45c
+		summarizeBy: none
+		sourceColumn: weight_as_of_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column sample_mode
+		dataType: string
+		lineageTag: f6ae3e00-d8b8-4d09-8212-cd6ae7d3334a
+		summarizeBy: none
+		sourceColumn: sample_mode
+
+	column source_methodology_version
+		dataType: string
+		lineageTag: 0e526761-1f70-403a-9fad-8fbe2ad08e81
+		summarizeBy: none
+		sourceColumn: source_methodology_version
+
+	column calculation_method
+		dataType: string
+		lineageTag: 313fa78c-0f43-436f-a58b-b27c48dbb8a6
+		summarizeBy: none
+		sourceColumn: calculation_method
+
+	column methodology_version
+		dataType: string
+		lineageTag: bc17552d-b942-49bd-8fbe-130233440a8f
+		summarizeBy: none
+		sourceColumn: methodology_version
+
+	partition fact_stress_tests = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_stress_tests.csv")), [Delimiter = ",", Columns = 15, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"scenario_id", type text}, {"portfolio_id", type text}, {"asset_id", type text}, {"weight", type number}, {"asset_impact", type number}, {"contribution", type number}, {"portfolio_impact", type number}, {"impact_type", type text}, {"reporting_currency", type text}, {"result_type", type text}, {"weight_as_of_date", type date}, {"sample_mode", type text}, {"source_methodology_version", type text}, {"calculation_method", type text}, {"methodology_version", type text}}, "en-CA")
+				in
+					TypedColumns
+

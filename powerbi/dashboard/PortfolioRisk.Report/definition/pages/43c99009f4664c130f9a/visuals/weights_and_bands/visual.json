@@ -1,0 +1,27 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "weights_and_bands",
+  "position": {"x": 32, "y": 256, "z": 4, "height": 424, "width": 592, "tabOrder": 4},
+  "visual": {
+    "visualType": "lineClusteredColumnComboChart",
+    "query": {"queryState": {
+      "Category": {"projections": [{"field": {"Column": {"Expression": {"SourceRef": {"Entity": "dim_assets"}}, "Property": "ticker"}}, "queryRef": "dim_assets.ticker", "nativeQueryRef": "Ticker", "active": true}]},
+      "Y": {"projections": [{"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Current Modeled Weight"}}, "queryRef": "fact_performance_metrics.Current Modeled Weight", "nativeQueryRef": "Current Weight"}]},
+      "Y2": {"projections": [
+        {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Lower Allocation Band"}}, "queryRef": "fact_performance_metrics.Lower Allocation Band", "nativeQueryRef": "Lower Band"},
+        {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Target Rebalance Weight"}}, "queryRef": "fact_performance_metrics.Target Rebalance Weight", "nativeQueryRef": "Target Weight"},
+        {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Upper Allocation Band"}}, "queryRef": "fact_performance_metrics.Upper Allocation Band", "nativeQueryRef": "Upper Band"}
+      ]},
+      "Tooltips": {"projections": [
+        {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Rebalance Breach Status"}}, "queryRef": "fact_performance_metrics.Rebalance Breach Status", "nativeQueryRef": "Band Status"},
+        {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "fact_performance_metrics"}}, "Property": "Proposed Trade Weight"}}, "queryRef": "fact_performance_metrics.Proposed Trade Weight", "nativeQueryRef": "Proposed Trade"}
+      ]}
+    }},
+    "objects": {
+      "categoryAxis": [{"properties": {"showAxisTitle": {"expr": {"Literal": {"Value": "false"}}}}}],
+      "valueAxis": [{"properties": {"showAxisTitle": {"expr": {"Literal": {"Value": "false"}}}}}],
+      "legend": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "position": {"expr": {"Literal": {"Value": "'Top'"}}}, "showTitle": {"expr": {"Literal": {"Value": "false"}}}, "fontSize": {"expr": {"Literal": {"Value": "6D"}}}}}]
+    },
+    "visualContainerObjects": {"title": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "text": {"expr": {"Literal": {"Value": "'Hypothetical Current Weight vs Lower / Target / Upper Band'"}}}, "bold": {"expr": {"Literal": {"Value": "true"}}}}}]}
+  }
+}

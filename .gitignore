@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+pytest-cache-files-*/
+.test_tmp_*/
+tests/.tmp_*/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Environment and credentials
+.env
+.env.*
+
+# Local data and databases
+data/raw/*
+data/processed/*
+data/powerbi_exports/*
+*.duckdb
+*.db
+
+# Generated local output
+outputs/
+powerbi/screenshots/
+
+# Power BI and notebooks
+*.pbix
+*.pbit
+**/.pbi/
+.ipynb_checkpoints/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

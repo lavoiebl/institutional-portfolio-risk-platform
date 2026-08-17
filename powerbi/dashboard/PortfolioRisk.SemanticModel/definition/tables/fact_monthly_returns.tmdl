@@ -1,0 +1,79 @@
+table fact_monthly_returns
+	lineageTag: 783e7e88-54a1-473a-92db-4e9d43e5172d
+
+	column portfolio_id
+		dataType: string
+		lineageTag: 2a1ffca6-229e-4a0d-adbc-12fe04e7d748
+		summarizeBy: none
+		sourceColumn: portfolio_id
+
+	column month_start
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: d07ba44e-6b9b-4590-b251-21877437a2e6
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column portfolio_return
+		dataType: double
+		lineageTag: ba4a894c-0436-4da1-a973-aeee55f9e502
+		summarizeBy: none
+		sourceColumn: portfolio_return
+
+	column benchmark_return
+		dataType: double
+		lineageTag: cebc4b1d-05f1-4004-b4f9-28e5d9b536e4
+		summarizeBy: none
+		sourceColumn: benchmark_return
+
+	column reporting_currency
+		dataType: string
+		lineageTag: 0e80e40c-d32a-4e31-b81f-f969a0ae43cd
+		summarizeBy: none
+		sourceColumn: reporting_currency
+
+	column result_type
+		dataType: string
+		lineageTag: a4427964-227e-4f67-aa73-a773ed978939
+		summarizeBy: none
+		sourceColumn: result_type
+
+	column weight_as_of_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 67349745-b695-4f03-b5ae-efba3c66aab7
+		summarizeBy: none
+		sourceColumn: weight_as_of_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column rebalancing_assumption
+		dataType: string
+		lineageTag: 989ced4b-e0b1-40f3-aa36-8a33d712006c
+		summarizeBy: none
+		sourceColumn: rebalancing_assumption
+
+	column sample_mode
+		dataType: string
+		lineageTag: 26006a8c-a4ea-4c10-bb29-b780981ba302
+		summarizeBy: none
+		sourceColumn: sample_mode
+
+	column methodology_version
+		dataType: string
+		lineageTag: ebdf4baa-88e8-4959-ab53-215eab4a6f99
+		summarizeBy: none
+		sourceColumn: methodology_version
+
+	partition fact_monthly_returns = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_monthly_returns.csv")), [Delimiter = ",", Columns = 10, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"portfolio_id", type text}, {"month_start", type date}, {"portfolio_return", type number}, {"benchmark_return", type number}, {"reporting_currency", type text}, {"result_type", type text}, {"weight_as_of_date", type date}, {"rebalancing_assumption", type text}, {"sample_mode", type text}, {"methodology_version", type text}}, "en-CA")
+				in
+					TypedColumns
+

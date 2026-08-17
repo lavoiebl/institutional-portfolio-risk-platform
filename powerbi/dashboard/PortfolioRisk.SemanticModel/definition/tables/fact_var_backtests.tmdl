@@ -1,0 +1,127 @@
+table fact_var_backtests
+	lineageTag: e9750c7a-db4b-4c2e-8632-e5fafe02beb5
+
+	column portfolio_id
+		dataType: string
+		lineageTag: c50066d1-d83a-4e53-85fc-531abaa831a4
+		summarizeBy: none
+		sourceColumn: portfolio_id
+
+	column forecast_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 051a9afe-d7b3-4d6b-9cfe-bff0ffbe421d
+		summarizeBy: none
+		sourceColumn: forecast_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column model_name
+		dataType: string
+		lineageTag: 0e66450f-63b9-45c0-87ab-0bc1c6d49cca
+		summarizeBy: none
+		sourceColumn: model_name
+
+	column confidence_level
+		dataType: double
+		lineageTag: 2679aef4-1882-4dd4-8798-a18b057b970a
+		summarizeBy: none
+		sourceColumn: confidence_level
+
+	column horizon_days
+		dataType: int64
+		lineageTag: a7cc248a-5cf6-4b0c-a5ee-6b6a90f9f68e
+		summarizeBy: none
+		sourceColumn: horizon_days
+
+	column realized_return
+		dataType: double
+		lineageTag: d3f4c2f7-1ab3-43cc-bfa0-7d0e7b43f396
+		summarizeBy: none
+		sourceColumn: realized_return
+
+	column realized_loss
+		dataType: double
+		lineageTag: bb4a36fe-cb88-4c71-aa24-371276fcdcf7
+		summarizeBy: none
+		sourceColumn: realized_loss
+
+	column var_loss
+		dataType: double
+		lineageTag: 6093e60b-342a-43a3-8ffd-cb375dbc46d1
+		summarizeBy: none
+		sourceColumn: var_loss
+
+	column expected_shortfall_loss
+		dataType: double
+		lineageTag: dfaf2ada-480f-4f48-9c50-2d3fe4eb58d8
+		summarizeBy: none
+		sourceColumn: expected_shortfall_loss
+
+	column breach_flag
+		dataType: boolean
+		lineageTag: da517ca7-3c99-4da0-8e26-5df356f3be10
+		summarizeBy: none
+		sourceColumn: breach_flag
+
+	column reporting_currency
+		dataType: string
+		lineageTag: 2ef0bb87-aa9e-41a1-aab4-1ad568010d2a
+		summarizeBy: none
+		sourceColumn: reporting_currency
+
+	column result_type
+		dataType: string
+		lineageTag: 84d7cc3b-bad0-4985-b6f7-d86d9f73e23e
+		summarizeBy: none
+		sourceColumn: result_type
+
+	column weight_as_of_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 018640f2-f45b-4b77-8cd6-4847eda07056
+		summarizeBy: none
+		sourceColumn: weight_as_of_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column rebalancing_assumption
+		dataType: string
+		lineageTag: 3e8c6c21-78d8-4881-a444-861fd8d8b599
+		summarizeBy: none
+		sourceColumn: rebalancing_assumption
+
+	column sample_mode
+		dataType: string
+		lineageTag: 82b054f9-2ae9-4c9b-9bdc-1ee68eaa6bd6
+		summarizeBy: none
+		sourceColumn: sample_mode
+
+	column source_var_methodology
+		dataType: string
+		lineageTag: 52f77c5c-2e19-441a-888b-29fa03d52d49
+		summarizeBy: none
+		sourceColumn: source_var_methodology
+
+	column source_performance_methodology
+		dataType: string
+		lineageTag: 7cb5a5fd-57c9-4ca6-b3df-297614f863d0
+		summarizeBy: none
+		sourceColumn: source_performance_methodology
+
+	column methodology_version
+		dataType: string
+		lineageTag: e4a6d1a9-13d2-4c29-8df4-fd6d8c53c54c
+		summarizeBy: none
+		sourceColumn: methodology_version
+
+	partition fact_var_backtests = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_var_backtests.csv")), [Delimiter = ",", Columns = 18, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"portfolio_id", type text}, {"forecast_date", type date}, {"model_name", type text}, {"confidence_level", type number}, {"horizon_days", Int64.Type}, {"realized_return", type number}, {"realized_loss", type number}, {"var_loss", type number}, {"expected_shortfall_loss", type number}, {"breach_flag", type logical}, {"reporting_currency", type text}, {"result_type", type text}, {"weight_as_of_date", type date}, {"rebalancing_assumption", type text}, {"sample_mode", type text}, {"source_var_methodology", type text}, {"source_performance_methodology", type text}, {"methodology_version", type text}}, "en-CA")
+				in
+					TypedColumns
+
