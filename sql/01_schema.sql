@@ -33,6 +33,42 @@ CREATE TABLE prices (
     PRIMARY KEY (asset_id, price_date)
 );
 
+CREATE TABLE asset_valuations (
+    asset_id VARCHAR NOT NULL REFERENCES assets(asset_id),
+    valuation_date DATE NOT NULL,
+    source_price_date DATE NOT NULL,
+    local_adjusted_close DECIMAL(24, 8) NOT NULL CHECK (local_adjusted_close > 0),
+    trading_currency VARCHAR NOT NULL CHECK (trading_currency IN ('CAD', 'USD')),
+    price_age_days INTEGER NOT NULL CHECK (price_age_days >= 0 AND price_age_days <= 7),
+    fx_source_date DATE,
+    usd_cad DECIMAL(18, 10),
+    fx_age_days INTEGER,
+    cad_adjusted_value DECIMAL(28, 10) NOT NULL CHECK (cad_adjusted_value > 0),
+    valuation_calendar VARCHAR NOT NULL,
+    methodology_version VARCHAR NOT NULL,
+    source_run_id VARCHAR NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (asset_id, valuation_date, methodology_version),
+    CHECK (source_price_date <= valuation_date),
+    CHECK (price_age_days = DATE_DIFF('day', source_price_date, valuation_date)),
+    CHECK (
+        (trading_currency = 'CAD'
+            AND source_price_date = valuation_date
+            AND fx_source_date IS NULL
+            AND usd_cad IS NULL
+            AND fx_age_days IS NULL)
+        OR
+        (trading_currency = 'USD'
+            AND fx_source_date IS NOT NULL
+            AND fx_source_date <= valuation_date
+            AND usd_cad > 0
+            AND fx_age_days IS NOT NULL
+            AND fx_age_days >= 0
+            AND fx_age_days <= 7
+            AND fx_age_days = DATE_DIFF('day', fx_source_date, valuation_date))
+    )
+);
+
 CREATE TABLE daily_returns (
     asset_id VARCHAR NOT NULL REFERENCES assets(asset_id),
     return_date DATE NOT NULL,
@@ -109,6 +145,7 @@ CREATE TABLE portfolio_returns (
         rebalancing_assumption IN ('UNCLASSIFIED', 'DAILY_CONSTANT_WEIGHT')
     ),
     sample_mode VARCHAR NOT NULL DEFAULT 'CORE' CHECK (sample_mode IN ('CORE', 'ALL_OBSERVED')),
+    source_return_methodology_version VARCHAR NOT NULL,
     methodology_version VARCHAR NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (portfolio_id, return_date, methodology_version)
@@ -136,6 +173,7 @@ CREATE TABLE performance_metrics (
     reporting_currency VARCHAR NOT NULL CHECK (length(reporting_currency) = 3),
     annualization_factor INTEGER NOT NULL CHECK (annualization_factor > 0),
     risk_free_series_id VARCHAR NOT NULL,
+    source_return_methodology_version VARCHAR NOT NULL,
     methodology_version VARCHAR NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (portfolio_id, as_of_date, sample_mode, metric_name, methodology_version),
@@ -395,6 +433,7 @@ CREATE TABLE rebalance_runs (
     rule_version VARCHAR NOT NULL,
     status VARCHAR NOT NULL CHECK (status IN ('PROPOSED', 'APPROVED', 'REJECTED', 'EXECUTED')),
     recommendation VARCHAR NOT NULL CHECK (recommendation IN ('REBALANCE_TO_TARGET', 'NO_ACTION')),
+    assumed_reset_date DATE NOT NULL,
     drift_return_start_date DATE NOT NULL,
     drift_observation_count BIGINT NOT NULL CHECK (drift_observation_count > 0),
     snapshot_type VARCHAR NOT NULL,
@@ -414,7 +453,9 @@ CREATE TABLE rebalance_runs (
     reporting_currency VARCHAR NOT NULL CHECK (length(reporting_currency) = 3),
     methodology_version VARCHAR NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE (portfolio_id, as_of_date, rule_version)
+    UNIQUE (portfolio_id, as_of_date, rule_version),
+    CHECK (weight_as_of_date <= assumed_reset_date),
+    CHECK (assumed_reset_date < drift_return_start_date)
 );
 
 CREATE TABLE rebalance_trades (

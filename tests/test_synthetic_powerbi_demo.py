@@ -58,6 +58,8 @@ def test_synthetic_tables_match_contracts_and_reconcile() -> None:
 
     trades = tables["fact_rebalance_trades"]
     runs = tables["fact_rebalance_runs"].set_index("rebalance_run_id")
+    assert (runs["weight_as_of_date"] <= runs["assumed_reset_date"]).all()
+    assert (runs["assumed_reset_date"] < runs["drift_return_start_date"]).all()
     for run_id, group in trades.groupby("rebalance_run_id"):
         assert float(group["current_weight"].sum()) == pytest.approx(1.0)
         assert float(group["target_weight"].sum()) == pytest.approx(1.0)
@@ -80,6 +82,31 @@ def test_synthetic_tables_match_contracts_and_reconcile() -> None:
     assert tables["dim_assets"]["asset_name"].str.startswith("Synthetic ").all()
     assert set(tables["fact_daily_returns"]["reporting_currency"]) == {"CAD"}
     assert set(tables["fact_daily_returns"]["sample_mode"]) == {"CORE", "ALL_OBSERVED"}
+    assert set(tables["fact_daily_returns"]["source_return_methodology_version"]) == {
+        module.METHODOLOGY
+    }
+    governed_result_types = {
+        "HYPOTHETICAL_STATIC_BACKCAST",
+        "IN_SAMPLE_OPTIMIZED_BACKCAST",
+        "HYPOTHETICAL_RULE_BACKCAST",
+        "OBSERVED",
+    }
+    assert {result_type for _, result_type, _ in module.PORTFOLIOS.values()} <= (
+        governed_result_types
+    )
+    for table_name in (
+        "fact_daily_returns",
+        "fact_monthly_returns",
+        "fact_performance_metrics",
+        "fact_drawdowns",
+        "fact_rolling_risk",
+        "fact_var_backtests",
+        "fact_var_backtest_summary",
+        "fact_risk_contributions",
+        "fact_stress_tests",
+        "fact_rebalance_runs",
+    ):
+        assert set(tables[table_name]["result_type"]) <= governed_result_types
     assert set(tables["fact_var_backtest_summary"]["coverage_status"]) <= {
         "NOT_REJECTED_5_PERCENT",
         "REJECTED_5_PERCENT",
@@ -106,6 +133,8 @@ def test_exports_build_an_isolated_synthetic_dashboard(tmp_path: Path) -> None:
         dashboard / "PortfolioRisk.SemanticModel" / "definition" / "expressions.tmdl"
     ).read_text(encoding="utf-8")
     assert str(exports).replace("\\", "\\\\") in expression
+    assert "lineageTag:" in expression
+    assert "annotation PBI_ResultType = Text" in expression
 
     title_paths = sorted(
         (dashboard / "PortfolioRisk.Report" / "definition" / "pages").glob(

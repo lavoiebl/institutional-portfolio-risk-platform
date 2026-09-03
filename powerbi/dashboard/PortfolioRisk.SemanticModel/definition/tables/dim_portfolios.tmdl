@@ -1,62 +1,66 @@
 table dim_portfolios
-	lineageTag: 9bb42884-1ce9-4d07-afc4-976bedd63279
+
+	lineageTag: d0aeccaf-55f1-5bcf-a36a-18dbd25b19bb
+
+
 
 	column portfolio_id
 		dataType: string
 		isKey
-		lineageTag: 20db6deb-2e1a-42e6-a0d4-49ebefddd8f0
+		lineageTag: 6f0427ab-f6fe-5fa3-b7fe-7061bb494081
 		summarizeBy: none
 		sourceColumn: portfolio_id
 
 	column portfolio_name
 		dataType: string
-		lineageTag: 3b21884b-77b7-4ac2-87ce-59af425c1013
+		lineageTag: fda5c147-d2ff-5b8b-af41-287ef2bcd0a7
 		summarizeBy: none
 		sourceColumn: portfolio_name
 
 	column version
 		dataType: string
-		lineageTag: f56f55a1-4254-4253-ab16-4681e6ac748a
+		lineageTag: e4d3006b-759b-57e1-a46d-6ce4c31b8d77
 		summarizeBy: none
 		sourceColumn: version
 
 	column construction_method
 		dataType: string
-		lineageTag: e80dbd82-d6d2-4da6-a550-3eb608f1d225
+		lineageTag: ad132c27-c256-5c19-8882-df0fd8a33db4
 		summarizeBy: none
 		sourceColumn: construction_method
 
 	column benchmark_portfolio_id
 		dataType: string
-		lineageTag: 0003161e-a39a-41ff-ae24-e4c55d45bb38
+		lineageTag: 592740df-df12-58ef-a0b2-d8b07f502765
 		summarizeBy: none
 		sourceColumn: benchmark_portfolio_id
 
 	column base_currency
 		dataType: string
-		lineageTag: 8c9e3830-e9e2-40fb-b02c-1b2e1c8c042c
+		lineageTag: 2ca10544-2551-5ef3-b6a5-7a4d15e80fc8
 		summarizeBy: none
 		sourceColumn: base_currency
 
 	column methodology_version
 		dataType: string
-		lineageTag: 11c16999-a706-43fb-a7cc-5c95f9b66f01
+		lineageTag: db628489-6f17-5bdb-a131-28a3dcca3967
 		summarizeBy: none
 		sourceColumn: methodology_version
 
 	column is_active
 		dataType: boolean
-		lineageTag: 4eca9599-c526-42c4-b48b-f1278f803bfb
+		lineageTag: bffebd7c-e617-5d0a-ba1f-9f5de39f6b4e
 		summarizeBy: none
 		sourceColumn: is_active
+
+
 
 	partition dim_portfolios = m
 		mode: import
 		source =
-				let
-					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\dim_portfolios.csv")), [Delimiter = ",", Columns = 8, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
-					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"portfolio_id", type text}, {"portfolio_name", type text}, {"version", type text}, {"construction_method", type text}, {"benchmark_portfolio_id", type text}, {"base_currency", type text}, {"methodology_version", type text}, {"is_active", type logical}}, "en-CA")
-				in
-					TypedColumns
-
+			let
+				Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\dim_portfolios.csv")), [Delimiter = ",", Columns = 8, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"portfolio_id", type text}, {"portfolio_name", type text}, {"version", type text}, {"construction_method", type text}, {"benchmark_portfolio_id", type text}, {"base_currency", type text}, {"methodology_version", type text}, {"is_active", type logical}}, "en-CA")
+			in
+				TypedColumns

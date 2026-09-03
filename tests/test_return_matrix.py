@@ -8,6 +8,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
+from institutional_portfolio.data_ingestion.pipeline import METHODOLOGY_VERSION
 from institutional_portfolio.database import build_database
 from institutional_portfolio.portfolio_construction.returns import load_return_matrix
 
@@ -38,8 +39,8 @@ def _database_with_returns(tmp_path: Path) -> Path:
         connection.executemany(
             "INSERT INTO daily_returns (asset_id, return_date, daily_return, "
             "reporting_currency, return_source, is_model_estimate, methodology_version, "
-            "source_run_id) VALUES (?, ?, ?, 'CAD', 'TEST', ?, 'total_return_cad_v1', 'run')",
-            rows,
+            "source_run_id) VALUES (?, ?, ?, 'CAD', 'TEST', ?, ?, 'run')",
+            [(*row, METHODOLOGY_VERSION) for row in rows],
         )
     return path
 
@@ -68,3 +69,15 @@ def test_return_matrix_rejects_missing_assets(tmp_path: Path) -> None:
     path = _database_with_returns(tmp_path)
     with pytest.raises(ValueError, match="missing assets.*C"):
         load_return_matrix(path, ("A", "C"), date(2020, 1, 7))
+
+
+def test_return_matrix_rejects_incomplete_interior_calendar_date(tmp_path: Path) -> None:
+    """A synchronized return gap cannot be silently removed after ingestion."""
+    path = _database_with_returns(tmp_path)
+    with duckdb.connect(str(path)) as connection:
+        connection.execute(
+            "DELETE FROM daily_returns WHERE asset_id = 'B' AND return_date = DATE '2020-01-06'"
+        )
+
+    with pytest.raises(ValueError, match="incomplete interior date.*2020-01-06"):
+        load_return_matrix(path, ("A", "B"), date(2020, 1, 7))

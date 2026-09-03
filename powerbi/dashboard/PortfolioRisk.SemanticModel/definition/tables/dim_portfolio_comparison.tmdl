@@ -1,37 +1,36 @@
 table dim_portfolio_comparison
-	lineageTag: 4682073a-7000-409f-b243-47b326f755c9
+	lineageTag: 9396b24a-1758-5156-81f8-ba3c3e6d088f
 
 	column portfolio_id
 		dataType: string
 		isKey
-		lineageTag: afd203ae-16ce-4c39-8e5b-848d78e9cc57
+		lineageTag: 79160c17-96e4-50ef-95f2-a7c7ad608c70
 		summarizeBy: none
 		sourceColumn: portfolio_id
 
 	column portfolio_name
 		dataType: string
-		lineageTag: 99b6db84-1c8f-4d72-90eb-5d4405455859
+		lineageTag: 3d792980-e87d-57a0-9b50-430fc0f16f4b
 		summarizeBy: none
 		sourceColumn: portfolio_name
 		sortByColumn: sort_order
 
 	column sort_order
 		dataType: int64
-		lineageTag: 8892fcaf-2cf5-4237-8fb6-45c3b150ca37
+		lineageTag: 09d450f8-f742-594f-9338-e883d2aae1e2
 		summarizeBy: none
 		sourceColumn: sort_order
 
 	partition dim_portfolio_comparison = m
 		mode: import
 		source =
-				#table(
-					type table [portfolio_id = text, portfolio_name = text, sort_order = Int64.Type],
-					{
-						{"POLICY_V1", "Policy", 1},
-						{"BENCHMARK_60_40_V1", "60/40 Benchmark", 2},
-						{"RISK_PARITY_V1", "Risk Parity", 3},
-						{"MINIMUM_VOLATILITY_V1", "Minimum Volatility", 4},
-						{"STRESS_RESILIENT_V1", "Stress Resilient", 5}
-					}
-				)
-
+			#table(
+				type table [portfolio_id = text, portfolio_name = text, sort_order = Int64.Type],
+				{
+					{"POLICY_V1", "Policy", 1},
+					{"BENCHMARK_60_40_V1", "60/40 Benchmark", 2},
+					{"RISK_PARITY_V2", "Risk Parity", 3},
+					{"MINIMUM_VOLATILITY_V2", "Minimum Volatility", 4},
+					{"STRESS_RESILIENT_V1", "Stress Resilient", 5}
+				}
+			)

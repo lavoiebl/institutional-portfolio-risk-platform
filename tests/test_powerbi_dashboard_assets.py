@@ -2,8 +2,14 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
+import re
+import sys
 from pathlib import Path
+from types import ModuleType
+
+from institutional_portfolio.reporting import POWERBI_EXPORT_CONTRACTS
 
 ROOT = Path(__file__).resolve().parents[1]
 POWERBI = ROOT / "powerbi"
@@ -19,6 +25,24 @@ EXPECTED_PAGES = [
     "Stress Testing",
     "Rebalancing",
 ]
+
+
+def _load_semantic_model_builder() -> ModuleType:
+    script = POWERBI / "build_semantic_model.py"
+    spec = importlib.util.spec_from_file_location("build_semantic_model", script)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Could not load Power BI semantic-model builder")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _model_snapshot(definition: Path) -> dict[str, bytes]:
+    return {
+        str(path.relative_to(definition)): path.read_bytes()
+        for path in sorted(definition.rglob("*.tmdl"))
+    }
 
 
 def test_theme_and_report_binding_are_valid() -> None:
@@ -71,6 +95,75 @@ def test_semantic_model_has_expected_tables_relationships_and_portable_source() 
             assert "File.Contents(ExportFolder" in content
 
 
+def test_semantic_model_has_unique_lineage_tags_and_required_annotations() -> None:
+    table_files = sorted((MODEL / "tables").glob("*.tmdl"))
+    lineage_tags: list[str] = []
+    for table_file in table_files:
+        content = table_file.read_text(encoding="utf-8")
+        tags = re.findall(r"lineageTag: ([0-9a-f-]{36})", content)
+        generated_objects = 1 + content.count("\n\tcolumn ") + content.count("\n\tmeasure ")
+        assert len(tags) == generated_objects
+        assert content.count("dataType: dateTime") == content.count(
+            "annotation UnderlyingDateTimeDataType = Date"
+        )
+        lineage_tags.extend(tags)
+
+    expressions = (MODEL / "expressions.tmdl").read_text(encoding="utf-8")
+    expression_tags = re.findall(r"lineageTag: ([0-9a-f-]{36})", expressions)
+    assert len(expression_tags) == 1
+    assert "annotation PBI_ResultType = Text" in expressions
+    lineage_tags.extend(expression_tags)
+    assert len(lineage_tags) == len(set(lineage_tags))
+
+
+def test_semantic_model_builder_is_byte_stable(tmp_path: Path) -> None:
+    builder = _load_semantic_model_builder()
+    export_folder = tmp_path / "exports"
+    definition = tmp_path / "definition"
+    export_folder.mkdir()
+    definition.mkdir()
+    (definition / "model.tmdl").write_text(
+        "model Model\n\nannotation __PBI_TimeIntelligenceEnabled = 1\n",
+        encoding="utf-8",
+    )
+    builder.EXPORT_FOLDER = export_folder
+    builder.DEFINITION_FOLDER = definition
+
+    builder.main()
+    first = _model_snapshot(definition)
+    builder.main()
+    assert _model_snapshot(definition) == first
+
+
+def test_risk_contribution_header_visuals_do_not_overlap() -> None:
+    pages = REPORT / "definition" / "pages"
+    risk_page = next(
+        page
+        for page in pages.iterdir()
+        if page.is_dir()
+        and json.loads((page / "page.json").read_text(encoding="utf-8"))["displayName"]
+        == "Risk Contribution"
+    )
+    title = json.loads(
+        (risk_page / "visuals" / "title_risk_contribution" / "visual.json").read_text(
+            encoding="utf-8"
+        )
+    )["position"]
+    inputs = json.loads(
+        (risk_page / "visuals" / "risk_contribution_inputs" / "visual.json").read_text(
+            encoding="utf-8"
+        )
+    )["position"]
+
+    horizontal_overlap = min(title["x"] + title["width"], inputs["x"] + inputs["width"]) - max(
+        title["x"], inputs["x"]
+    )
+    vertical_overlap = min(title["y"] + title["height"], inputs["y"] + inputs["height"]) - max(
+        title["y"], inputs["y"]
+    )
+    assert horizontal_overlap <= 0 or vertical_overlap <= 0
+
+
 def test_report_contains_the_expected_seven_pages() -> None:
     pages_root = REPORT / "definition" / "pages"
     metadata = json.loads((pages_root / "pages.json").read_text(encoding="utf-8"))
@@ -87,6 +180,36 @@ def test_report_contains_the_expected_seven_pages() -> None:
         visuals = pages_root / page_id / "visuals"
         assert len(list(visuals.glob("title_*/visual.json"))) == 1
         assert len(list(visuals.glob("page_navigator/visual.json"))) == 1
+
+
+def test_performance_facts_preserve_return_lineage_and_current_portfolio_ids() -> None:
+    contracts = {contract.name: contract for contract in POWERBI_EXPORT_CONTRACTS}
+    for table_name in (
+        "fact_daily_returns",
+        "fact_monthly_returns",
+        "fact_performance_metrics",
+    ):
+        contract = contracts[table_name]
+        assert "source_return_methodology_version" in contract.columns
+        content = (MODEL / "tables" / f"{table_name}.tmdl").read_text(encoding="utf-8")
+        assert "column source_return_methodology_version" in content
+        assert f"Columns = {len(contract.columns)}" in content
+
+    comparison = (MODEL / "tables" / "dim_portfolio_comparison.tmdl").read_text(
+        encoding="utf-8"
+    )
+    assert "RISK_PARITY_V2" in comparison
+    assert "MINIMUM_VOLATILITY_V2" in comparison
+    assert "RISK_PARITY_V1" not in comparison
+    assert "MINIMUM_VOLATILITY_V1" not in comparison
+
+    rebalance_contract = contracts["fact_rebalance_runs"]
+    assert "assumed_reset_date" in rebalance_contract.columns
+    rebalance_model = (MODEL / "tables" / "fact_rebalance_runs.tmdl").read_text(
+        encoding="utf-8"
+    )
+    assert "column assumed_reset_date" in rebalance_model
+    assert f"Columns = {len(rebalance_contract.columns)}" in rebalance_model
 
 
 def test_report_preserves_finance_interpretation_labels() -> None:

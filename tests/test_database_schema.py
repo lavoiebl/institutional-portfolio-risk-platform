@@ -9,6 +9,7 @@ from institutional_portfolio.database import build_database, resolve_database_pa
 
 REQUIRED_TABLES = {
     "asset_classes",
+    "asset_valuations",
     "assets",
     "benchmark_weights",
     "daily_returns",

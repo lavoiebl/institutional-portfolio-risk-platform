@@ -63,21 +63,21 @@ PORTFOLIOS: dict[str, tuple[str, str, dict[str, float]]] = {
         {"BND": 0.10, "CBIL": 0.00, "CGL": 0.00, "VTI": 0.25, "XEF": 0.15,
          "XIC": 0.20, "XRE": 0.00, "ZAG": 0.30},
     ),
-    "RISK_PARITY_V1": (
+    "RISK_PARITY_V2": (
         "Synthetic Risk Parity",
         "IN_SAMPLE_OPTIMIZED_BACKCAST",
-        {"BND": 0.2358, "CBIL": 0.0017, "CGL": 0.0750, "VTI": 0.0773,
-         "XEF": 0.0850, "XIC": 0.0929, "XRE": 0.1077, "ZAG": 0.3246},
+        {"BND": 0.2360, "CBIL": 0.0002, "CGL": 0.0755, "VTI": 0.0757,
+         "XEF": 0.0853, "XIC": 0.0940, "XRE": 0.1090, "ZAG": 0.3243},
     ),
-    "MINIMUM_VOLATILITY_V1": (
+    "MINIMUM_VOLATILITY_V2": (
         "Synthetic Minimum Volatility",
         "IN_SAMPLE_OPTIMIZED_BACKCAST",
-        {"BND": 0.20, "CBIL": 0.10, "CGL": 0.0091, "VTI": 0.05, "XEF": 0.0542,
-         "XIC": 0.1458, "XRE": 0.0409, "ZAG": 0.40},
+        {"BND": 0.20, "CBIL": 0.10, "CGL": 0.0092, "VTI": 0.05, "XEF": 0.0520,
+         "XIC": 0.1480, "XRE": 0.0408, "ZAG": 0.40},
     ),
     "STRESS_RESILIENT_V1": (
         "Synthetic Stress Resilient",
-        "HYPOTHETICAL_RULE_BASED_BACKCAST",
+        "HYPOTHETICAL_RULE_BACKCAST",
         {"BND": 0.10, "CBIL": 0.10, "CGL": 0.15, "VTI": 0.13, "XEF": 0.10,
          "XIC": 0.12, "XRE": 0.05, "ZAG": 0.25},
     ),
@@ -139,8 +139,8 @@ def _portfolio_returns() -> pd.DataFrame:
     series = {
         "BENCHMARK_60_40_V1": benchmark,
         "POLICY_V1": 0.92 * benchmark + 0.00005 + 0.0007 * np.cos(i * 0.119),
-        "RISK_PARITY_V1": 0.69 * benchmark + 0.00004 + 0.0008 * np.sin(i * 0.127),
-        "MINIMUM_VOLATILITY_V1": (
+        "RISK_PARITY_V2": 0.69 * benchmark + 0.00004 + 0.0008 * np.sin(i * 0.127),
+        "MINIMUM_VOLATILITY_V2": (
             0.50 * benchmark + 0.000035 + 0.00055 * np.cos(i * 0.151)
         ),
         "STRESS_RESILIENT_V1": (
@@ -269,6 +269,7 @@ def _performance_tables(
                         "active_return": float(value) - benchmark_value,
                         **lineage,
                         "sample_mode": sample_mode,
+                        "source_return_methodology_version": METHODOLOGY,
                         "methodology_version": METHODOLOGY,
                     }
                 )
@@ -286,6 +287,7 @@ def _performance_tables(
                         "benchmark_return": float(benchmark_monthly.loc[month]),
                         **lineage,
                         "sample_mode": sample_mode,
+                        "source_return_methodology_version": METHODOLOGY,
                         "methodology_version": METHODOLOGY,
                     }
                 )
@@ -328,6 +330,7 @@ def _performance_tables(
                         "metric_unit": metric_unit,
                         "annualization_factor": ANNUALIZATION_FACTOR,
                         "risk_free_series_id": "SYNTHETIC_CAD_RATE",
+                        "source_return_methodology_version": METHODOLOGY,
                         "methodology_version": METHODOLOGY,
                     }
                 )
@@ -660,6 +663,7 @@ def _rebalancing() -> tuple[pd.DataFrame, pd.DataFrame]:
         turnover = 0.5 * sum(abs(float(row["trade_weight"])) for row in trade_records)
         estimated_cost = sum(float(row["estimated_cost"]) for row in trade_records)
         breach_count = sum(bool(row["breach_flag"]) for row in trade_records)
+        drift_return_start = pd.bdate_range(end=AS_OF_DATE, periods=252)[0]
         run_rows.append(
             {
                 "rebalance_run_id": run_id,
@@ -668,12 +672,13 @@ def _rebalancing() -> tuple[pd.DataFrame, pd.DataFrame]:
                 "status": "PROPOSED",
                 "recommendation": "REBALANCE_TO_TARGET" if breach_count else "NO_ACTION",
                 "rule_version": "synthetic_bands_v1",
-                "drift_return_start_date": pd.bdate_range(end=AS_OF_DATE, periods=252)[0],
+                "assumed_reset_date": drift_return_start - pd.offsets.BDay(1),
+                "drift_return_start_date": drift_return_start,
                 "drift_observation_count": 252,
                 "snapshot_type": "SYNTHETIC_MODELED_CURRENT_WEIGHTS",
                 "sample_mode": "CORE",
                 "result_type": result_type,
-                "weight_as_of_date": AS_OF_DATE,
+                "weight_as_of_date": pd.Timestamp("2016-01-01"),
                 "source_methodology_version": METHODOLOGY,
                 "drift_method": "synthetic deterministic drift",
                 "breach_count": breach_count,
@@ -791,9 +796,12 @@ def _copy_isolated_dashboard(dashboard_folder: Path, export_folder: Path) -> Pat
         / "expressions.tmdl"
     )
     export_text = str(export_folder).replace("\\", "\\\\")
+    expression = expression_path.read_text(encoding="utf-8")
+    placeholder = r"<PROJECT_ROOT>\data\powerbi_exports"
+    if placeholder not in expression:
+        raise ValueError("Tracked Power BI export-folder placeholder is missing")
     expression_path.write_text(
-        f'expression ExportFolder = "{export_text}" '
-        'meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]\n',
+        expression.replace(placeholder, export_text),
         encoding="utf-8",
         newline="\n",
     )

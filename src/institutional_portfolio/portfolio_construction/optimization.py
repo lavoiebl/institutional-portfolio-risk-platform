@@ -8,7 +8,7 @@ from typing import Literal
 
 import numpy as np
 import pandas as pd
-from scipy.optimize import OptimizeResult, minimize  # type: ignore[import-untyped]
+from scipy.optimize import minimize  # type: ignore[import-untyped]
 
 from institutional_portfolio.portfolio_construction.models import PortfolioSpec
 from institutional_portfolio.portfolio_construction.validation import validate_portfolio_spec
@@ -56,6 +56,7 @@ class OptimizationResult:
     volatility_contributions: tuple[float, ...]
     risk_budgets: tuple[float, ...] | None
     objective_value: float
+    solution_selection: str
     maximum_weight: float
     concentration_hhi: float
     binding_constraints: tuple[str, ...]
@@ -209,7 +210,24 @@ def optimize_portfolio(
     if not successful:
         messages = "; ".join(str(result.message) for result in attempts)
         raise ValueError(f"Optimizer failed to converge from all starts: {messages}")
-    raw_result: OptimizeResult = min(successful, key=lambda result: float(result.fun))
+    if method == "EQUAL_RISK_CONTRIBUTION" and np.any(budget_vector == 0):
+        best_objective = min(float(result.fun) for result in successful)
+        equivalent = [
+            result for result in successful if float(result.fun) <= best_objective + tolerance
+        ]
+        zero_budget_indices = np.flatnonzero(budget_vector == 0)
+        raw_result = min(
+            equivalent,
+            key=lambda result: (
+                float(np.asarray(result.x, dtype=float)[zero_budget_indices].sum()),
+                float(result.fun),
+                tuple(float(value) for value in np.asarray(result.x, dtype=float)),
+            ),
+        )
+        solution_selection = "MIN_ZERO_BUDGET_WEIGHT_WITHIN_SOLVER_TOLERANCE"
+    else:
+        raw_result = min(successful, key=lambda result: float(result.fun))
+        solution_selection = "LOWEST_OBJECTIVE"
     weights = np.asarray(raw_result.x, dtype=float)
     _validate_candidate(weights, asset_ids, constraint_spec, tolerance=1e-6)
 
@@ -233,6 +251,7 @@ def optimize_portfolio(
             else None
         ),
         objective_value=float(raw_result.fun),
+        solution_selection=solution_selection,
         maximum_weight=float(weights.max()),
         concentration_hhi=float(weights @ weights),
         binding_constraints=_binding_constraints(

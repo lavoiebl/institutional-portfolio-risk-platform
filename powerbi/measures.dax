@@ -488,7 +488,7 @@ measure 'Result Lineage' =
             ResultType,
             "HYPOTHETICAL_STATIC_BACKCAST", "Hypothetical static",
             "IN_SAMPLE_OPTIMIZED_BACKCAST", "In-sample optimized",
-            "HYPOTHETICAL_RULE_BASED_BACKCAST", "Rule-based hypothetical",
+                "HYPOTHETICAL_RULE_BACKCAST", "Rule-based hypothetical",
             ResultType
         )
     VAR Currency =
@@ -498,4 +498,8 @@ measure 'Result Lineage' =
     RETURN
         ResultLabel & " | " & Currency & " | "
             & IF ( ISBLANK ( Annualization ), "n/a", FORMAT ( Annualization, "0" ) )
-            & "d"
+                & "d | "
+                & SELECTEDVALUE (
+                    fact_performance_metrics[source_return_methodology_version],
+                    "multiple source methods"
+                )

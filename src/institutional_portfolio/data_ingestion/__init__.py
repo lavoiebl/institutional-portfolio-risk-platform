@@ -6,7 +6,13 @@ from institutional_portfolio.data_ingestion.cash_proxy import (
 )
 from institutional_portfolio.data_ingestion.pipeline import (
     ASSET_UNIVERSE,
+    MAXIMUM_FX_AGE_DAYS,
+    MAXIMUM_PRICE_AGE_DAYS,
     METHODOLOGY_VERSION,
+    OBSERVED_RETURN_SOURCE,
+    VALUATION_CALENDAR_ID,
+    align_cad_valuations,
+    build_canadian_valuation_calendar,
     calculate_cad_returns,
     ingest_market_data,
     validate_market_data,
@@ -27,7 +33,11 @@ from institutional_portfolio.data_ingestion.rates import (
 
 __all__ = [
     "ASSET_UNIVERSE",
+    "MAXIMUM_FX_AGE_DAYS",
+    "MAXIMUM_PRICE_AGE_DAYS",
     "METHODOLOGY_VERSION",
+    "OBSERVED_RETURN_SOURCE",
+    "VALUATION_CALENDAR_ID",
     "CachedProvider",
     "CachedRateProvider",
     "BankOfCanadaValetProvider",
@@ -37,6 +47,8 @@ __all__ = [
     "RateDataProvider",
     "TBILL_SERIES_ID",
     "YFinanceProvider",
+    "align_cad_valuations",
+    "build_canadian_valuation_calendar",
     "calculate_cad_returns",
     "build_blended_cash_returns",
     "ingest_market_data",

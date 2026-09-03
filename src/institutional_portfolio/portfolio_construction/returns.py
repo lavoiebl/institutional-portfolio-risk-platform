@@ -17,7 +17,7 @@ SampleMode = Literal["CORE", "ALL_OBSERVED"]
 
 @dataclass(frozen=True)
 class ReturnMatrix:
-    """Common-calendar CAD return matrix and its alignment diagnostics."""
+    """Canadian-valuation-calendar CAD return matrix and its diagnostics."""
 
     frame: pd.DataFrame
     asset_ids: tuple[str, ...]
@@ -37,7 +37,7 @@ def load_return_matrix(
     sample_mode: SampleMode = "CORE",
     methodology_version: str = METHODOLOGY_VERSION,
 ) -> ReturnMatrix:
-    """Load a no-look-ahead, common-calendar return matrix from governed CAD returns."""
+    """Load governed CAD returns on the synchronized Canadian valuation calendar."""
     path = Path(database_path).expanduser().resolve()
     if not path.is_file():
         raise FileNotFoundError(f"Database not found: {path}")
@@ -77,7 +77,18 @@ def load_return_matrix(
         rows = rows.loc[~rows["is_model_estimate"]].copy()
     unique_dates = int(rows["return_date"].nunique())
     matrix = rows.pivot(index="return_date", columns="asset_id", values="daily_return")
-    matrix = matrix.reindex(columns=list(asset_ids)).dropna(axis="index", how="any")
+    matrix = matrix.reindex(columns=list(asset_ids))
+    complete = matrix.notna().all(axis="columns")
+    if complete.any():
+        first_complete_position = int(complete.to_numpy().argmax())
+        interior_incomplete = ~complete.iloc[first_complete_position:]
+        if interior_incomplete.any():
+            missing_date = matrix.index[first_complete_position:][interior_incomplete][0]
+            raise ValueError(
+                "Governed synchronized returns contain an incomplete interior date: "
+                f"{missing_date}"
+            )
+    matrix = matrix.loc[complete]
     matrix.index = pd.DatetimeIndex(matrix.index)
     matrix.columns.name = None
     matrix = matrix.astype(float)

@@ -1,16 +1,19 @@
 table fact_risk_contributions
-	lineageTag: 0473084a-0f2b-43d3-9dd0-3b9d9b694f00
+
+	lineageTag: 8814c310-6d53-59e2-b5d4-9f513746a489
+
+
 
 	column portfolio_id
 		dataType: string
-		lineageTag: ac683884-5bec-44b8-b6bc-cb782e89484c
+		lineageTag: 8192e952-19a2-5414-9ff9-ee678b1e874a
 		summarizeBy: none
 		sourceColumn: portfolio_id
 
 	column as_of_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
-		lineageTag: 97e8194d-a4bf-481a-bf19-957990cfa86f
+		lineageTag: e4eaab6b-d511-5d05-b068-a51f330081a1
 		summarizeBy: none
 		sourceColumn: as_of_date
 
@@ -18,50 +21,50 @@ table fact_risk_contributions
 
 	column asset_id
 		dataType: string
-		lineageTag: e1ec6e07-193a-4585-8e7c-82f7418430cc
+		lineageTag: d5dc81d7-2eb4-5581-afdc-38f78b7fc671
 		summarizeBy: none
 		sourceColumn: asset_id
 
 	column weight
 		dataType: double
-		lineageTag: 01344cb6-d02a-4057-b275-c429e0e507b0
+		lineageTag: 37df9c6b-b81b-592d-b5d6-8b45d4c51ffc
 		summarizeBy: none
 		sourceColumn: weight
 
 	column marginal_contribution
 		dataType: double
-		lineageTag: 6adba09b-68be-4bba-afb6-c8b3207b82fb
+		lineageTag: 0f79ea5f-0709-57a7-a83a-c3b7644e1ab2
 		summarizeBy: none
 		sourceColumn: marginal_contribution
 
 	column component_contribution
 		dataType: double
-		lineageTag: 17f402a6-bd08-49d5-b73f-829be5acb7b6
+		lineageTag: ce6a5bca-fc6a-5996-a731-3d19a1c163d8
 		summarizeBy: none
 		sourceColumn: component_contribution
 
 	column pct_contribution
 		dataType: double
-		lineageTag: 4c3274e1-6ab7-491b-a78e-2f63ec181131
+		lineageTag: af47b140-b96f-50b1-a48d-fa6e78d98958
 		summarizeBy: none
 		sourceColumn: pct_contribution
 
 	column portfolio_volatility
 		dataType: double
-		lineageTag: 22a5bf77-5ec5-464f-8662-df4d391310b6
+		lineageTag: 022e74f0-f87e-594f-b4fb-5080852da117
 		summarizeBy: none
 		sourceColumn: portfolio_volatility
 
 	column observation_count
 		dataType: int64
-		lineageTag: 39ccb510-531e-4f7b-9bd4-04f549c7578a
+		lineageTag: f5989e3d-9719-56d4-8c2a-3a71cc200299
 		summarizeBy: none
 		sourceColumn: observation_count
 
 	column sample_start_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
-		lineageTag: 1efcfdd8-707f-4bfa-a3e6-e0ebffe391c0
+		lineageTag: 481d3a89-06bd-51a2-b997-a3cbb5a2e75f
 		summarizeBy: none
 		sourceColumn: sample_start_date
 
@@ -69,38 +72,38 @@ table fact_risk_contributions
 
 	column lookback_observations
 		dataType: int64
-		lineageTag: e5f97d39-f7e2-499c-952e-109e780195e4
+		lineageTag: 0628b6ba-cf60-596a-99a7-bcb1d10ddba7
 		summarizeBy: none
 		sourceColumn: lookback_observations
 
 	column diagonal_shrinkage
 		dataType: double
-		lineageTag: fc008f79-ad12-47d0-beb4-2b3db2eb3004
+		lineageTag: e30cfba7-9e2a-532d-8c63-94e9af2d5286
 		summarizeBy: none
 		sourceColumn: diagonal_shrinkage
 
 	column annualization_factor
 		dataType: int64
-		lineageTag: 90d1a214-84cd-478f-9992-ff3d7ee522bc
+		lineageTag: 3f58ac34-f58b-5672-abd3-f8d112efe4d4
 		summarizeBy: none
 		sourceColumn: annualization_factor
 
 	column reporting_currency
 		dataType: string
-		lineageTag: a36f873d-9548-4f66-afe0-9f6d21c75f94
+		lineageTag: e26a3af4-26d7-507f-af5b-b60a51329af0
 		summarizeBy: none
 		sourceColumn: reporting_currency
 
 	column result_type
 		dataType: string
-		lineageTag: d3e417fc-cd17-4b0d-a2c6-ff7dce0c9a80
+		lineageTag: ff24bdf5-7720-56c2-a0bc-17197cd448a1
 		summarizeBy: none
 		sourceColumn: result_type
 
 	column weight_as_of_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
-		lineageTag: df3a0477-c726-4528-97e7-0b7bbbca1cca
+		lineageTag: fe05f443-e6ee-5b3f-a0df-a8525cfaa3f4
 		summarizeBy: none
 		sourceColumn: weight_as_of_date
 
@@ -108,29 +111,30 @@ table fact_risk_contributions
 
 	column sample_mode
 		dataType: string
-		lineageTag: d46165cc-dd66-489f-a956-1cc47903d102
+		lineageTag: 1d41e605-ad66-5a03-9a0b-90d64b94c274
 		summarizeBy: none
 		sourceColumn: sample_mode
 
 	column source_methodology_version
 		dataType: string
-		lineageTag: 3aca9a02-e627-4338-9ac3-e0d93ab16d76
+		lineageTag: 5462b373-365b-536b-bbc7-da388cd04642
 		summarizeBy: none
 		sourceColumn: source_methodology_version
 
 	column methodology_version
 		dataType: string
-		lineageTag: a97505af-4d74-4c3f-b50b-fa55e61f99e6
+		lineageTag: 9c6b22ef-6835-5768-9caa-bee1063dcfe5
 		summarizeBy: none
 		sourceColumn: methodology_version
+
+
 
 	partition fact_risk_contributions = m
 		mode: import
 		source =
-				let
-					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_risk_contributions.csv")), [Delimiter = ",", Columns = 19, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
-					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"portfolio_id", type text}, {"as_of_date", type date}, {"asset_id", type text}, {"weight", type number}, {"marginal_contribution", type number}, {"component_contribution", type number}, {"pct_contribution", type number}, {"portfolio_volatility", type number}, {"observation_count", Int64.Type}, {"sample_start_date", type date}, {"lookback_observations", Int64.Type}, {"diagonal_shrinkage", type number}, {"annualization_factor", Int64.Type}, {"reporting_currency", type text}, {"result_type", type text}, {"weight_as_of_date", type date}, {"sample_mode", type text}, {"source_methodology_version", type text}, {"methodology_version", type text}}, "en-CA")
-				in
-					TypedColumns
-
+			let
+				Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_risk_contributions.csv")), [Delimiter = ",", Columns = 19, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"portfolio_id", type text}, {"as_of_date", type date}, {"asset_id", type text}, {"weight", type number}, {"marginal_contribution", type number}, {"component_contribution", type number}, {"pct_contribution", type number}, {"portfolio_volatility", type number}, {"observation_count", Int64.Type}, {"sample_start_date", type date}, {"lookback_observations", Int64.Type}, {"diagonal_shrinkage", type number}, {"annualization_factor", Int64.Type}, {"reporting_currency", type text}, {"result_type", type text}, {"weight_as_of_date", type date}, {"sample_mode", type text}, {"source_methodology_version", type text}, {"methodology_version", type text}}, "en-CA")
+			in
+				TypedColumns

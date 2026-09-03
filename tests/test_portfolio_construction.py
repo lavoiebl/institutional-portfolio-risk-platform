@@ -15,9 +15,11 @@ from institutional_portfolio.portfolio_construction.definitions import (
     BENCHMARK_60_40,
     BENCHMARK_PORTFOLIO_ID,
     CORE_STATIC_PORTFOLIOS,
+    MINIMUM_VOLATILITY_PORTFOLIO,
     MINIMUM_VOLATILITY_PORTFOLIO_ID,
     POLICY_PORTFOLIO,
     POLICY_PORTFOLIO_ID,
+    RISK_PARITY_PORTFOLIO,
     RISK_PARITY_PORTFOLIO_ID,
     STRESS_RESILIENT_PORTFOLIO_ID,
 )
@@ -102,24 +104,31 @@ def test_canonical_constraints_validate_and_reconcile_groups() -> None:
 
 
 def test_optimized_portfolio_definitions_are_exact_and_fully_invested() -> None:
+    assert RISK_PARITY_PORTFOLIO.version == "2.0"
+    assert MINIMUM_VOLATILITY_PORTFOLIO.version == "2.0"
+    assert RISK_PARITY_PORTFOLIO.methodology_version == "portfolio_optimization_504d_diag25_v2"
+    assert (
+        MINIMUM_VOLATILITY_PORTFOLIO.methodology_version
+        == "portfolio_optimization_504d_diag25_v2"
+    )
     assert _weight_map(RISK_PARITY_PORTFOLIO_ID) == {
-        "XIC": Decimal("0.0929"),
-        "VTI": Decimal("0.0773"),
-        "XEF": Decimal("0.0850"),
-        "ZAG": Decimal("0.3246"),
-        "BND": Decimal("0.2358"),
-        "CGL": Decimal("0.0750"),
-        "XRE": Decimal("0.1077"),
-        "CBIL": Decimal("0.0017"),
+        "XIC": Decimal("0.0940"),
+        "VTI": Decimal("0.0757"),
+        "XEF": Decimal("0.0853"),
+        "ZAG": Decimal("0.3243"),
+        "BND": Decimal("0.2360"),
+        "CGL": Decimal("0.0755"),
+        "XRE": Decimal("0.1090"),
+        "CBIL": Decimal("0.0002"),
     }
     assert _weight_map(MINIMUM_VOLATILITY_PORTFOLIO_ID) == {
-        "XIC": Decimal("0.1458"),
+        "XIC": Decimal("0.1480"),
         "VTI": Decimal("0.0500"),
-        "XEF": Decimal("0.0542"),
+        "XEF": Decimal("0.0520"),
         "ZAG": Decimal("0.4000"),
         "BND": Decimal("0.2000"),
-        "CGL": Decimal("0.0091"),
-        "XRE": Decimal("0.0409"),
+        "CGL": Decimal("0.0092"),
+        "XRE": Decimal("0.0408"),
         "CBIL": Decimal("0.1000"),
     }
     assert sum(_weight_map(RISK_PARITY_PORTFOLIO_ID).values()) == Decimal("1.0000")

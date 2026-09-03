@@ -10,7 +10,7 @@ import duckdb
 import pandas as pd
 
 from institutional_portfolio.database import resolve_database_path
-from institutional_portfolio.performance.pipeline import PERFORMANCE_METHODOLOGY_PREFIX
+from institutional_portfolio.performance.pipeline import performance_methodology_version
 from institutional_portfolio.portfolio_construction.optimization import TRADING_DAYS_PER_YEAR
 from institutional_portfolio.portfolio_construction.returns import SampleMode
 from institutional_portfolio.risk.analytics import (
@@ -52,7 +52,7 @@ def generate_risk_analytics(
 ) -> RiskLoadSummary:
     """Generate and idempotently persist drawdown, rolling, and tail-risk results."""
     path = resolve_database_path(database_path)
-    source_methodology = f"{PERFORMANCE_METHODOLOGY_PREFIX}_{sample_mode.lower()}_v1"
+    source_methodology = performance_methodology_version(sample_mode)
     methodology = f"{RISK_METHODOLOGY_PREFIX}_{sample_mode.lower()}_v1"
     source = _load_performance_returns(path, sample_mode, source_methodology)
 

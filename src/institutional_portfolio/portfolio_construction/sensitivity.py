@@ -55,6 +55,7 @@ def run_empirical_sensitivity(
             for result in results:
                 record: dict[str, object] = {
                     "sample_mode": sample_mode,
+                    "source_return_methodology_version": return_matrix.methodology_version,
                     "method": method,
                     "lookback_observations": result.covariance.config.lookback_observations,
                     "diagonal_shrinkage": result.covariance.config.diagonal_shrinkage,
@@ -64,6 +65,7 @@ def run_empirical_sensitivity(
                     "modeled_rows_excluded": return_matrix.modeled_rows_excluded,
                     "annualized_volatility": result.annualized_volatility,
                     "objective_value": result.objective_value,
+                    "solution_selection": result.solution_selection,
                     "maximum_weight": result.maximum_weight,
                     "concentration_hhi": result.concentration_hhi,
                     "binding_constraints": ";".join(result.binding_constraints),

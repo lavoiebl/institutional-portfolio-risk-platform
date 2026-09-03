@@ -1,62 +1,66 @@
 table dim_assets
-	lineageTag: ce300fc1-3e46-4394-a625-8899bf7c87f0
+
+	lineageTag: 4502f227-13b8-57d1-9d7d-421a1aa95d9b
+
+
 
 	column asset_id
 		dataType: string
 		isKey
-		lineageTag: 80bc6613-3919-43e1-8903-65d8179fca09
+		lineageTag: 21af6456-60ae-5227-b04e-ca1c9b7518a4
 		summarizeBy: none
 		sourceColumn: asset_id
 
 	column ticker
 		dataType: string
-		lineageTag: a305a17b-5957-4991-a05e-d2113e59e416
+		lineageTag: 8b6cb1d2-b77b-565b-b7d6-8407d0ef4e5d
 		summarizeBy: none
 		sourceColumn: ticker
 
 	column asset_name
 		dataType: string
-		lineageTag: 744ef049-418d-4100-919b-590d71f88ded
+		lineageTag: 8ea31d4c-77fe-5340-84a1-f7c3ac397cf8
 		summarizeBy: none
 		sourceColumn: asset_name
 
 	column asset_class_id
 		dataType: string
-		lineageTag: fe4875df-1531-470b-9590-b924c0288eb1
+		lineageTag: 9a960b5f-a3ea-598b-a504-9a2ba5bc352c
 		summarizeBy: none
 		sourceColumn: asset_class_id
 
 	column trading_currency
 		dataType: string
-		lineageTag: 01519f70-cd22-4640-ac36-907b422e2d77
+		lineageTag: 2931fc66-8abe-5187-b65c-3e501361c88a
 		summarizeBy: none
 		sourceColumn: trading_currency
 
 	column provider
 		dataType: string
-		lineageTag: 5a15edd7-3495-4d78-bf47-5536bc852e49
+		lineageTag: 70dc3111-1ad6-55ad-99fb-f693f2bd2ec1
 		summarizeBy: none
 		sourceColumn: provider
 
 	column provider_symbol
 		dataType: string
-		lineageTag: 93cbac84-1c33-427b-8874-e91d12f8a63d
+		lineageTag: 14b8d4ae-a7f5-5ca2-9af1-b0b27c1c8612
 		summarizeBy: none
 		sourceColumn: provider_symbol
 
 	column is_active
 		dataType: boolean
-		lineageTag: 97eb56c5-b503-402d-97b7-7303beee685c
+		lineageTag: 32b70b76-a9ba-5745-ad1c-d9cdf65fb2ff
 		summarizeBy: none
 		sourceColumn: is_active
+
+
 
 	partition dim_assets = m
 		mode: import
 		source =
-				let
-					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\dim_assets.csv")), [Delimiter = ",", Columns = 8, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
-					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"asset_id", type text}, {"ticker", type text}, {"asset_name", type text}, {"asset_class_id", type text}, {"trading_currency", type text}, {"provider", type text}, {"provider_symbol", type text}, {"is_active", type logical}}, "en-CA")
-				in
-					TypedColumns
-
+			let
+				Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\dim_assets.csv")), [Delimiter = ",", Columns = 8, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"asset_id", type text}, {"ticker", type text}, {"asset_name", type text}, {"asset_class_id", type text}, {"trading_currency", type text}, {"provider", type text}, {"provider_symbol", type text}, {"is_active", type logical}}, "en-CA")
+			in
+				TypedColumns

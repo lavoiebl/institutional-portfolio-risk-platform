@@ -17,12 +17,9 @@ views; Power BI is the presentation layer.
 ## Highlights
 
 - Eight liquid asset-class proxies translated into CAD total returns
-- Five portfolio designs: policy, diversified 60/40, risk parity, minimum volatility, and
-  defensive
-- Long-only constraints with feasibility, concentration, binding-limit, and covariance
-  sensitivity checks
-- Performance, drawdown, rolling risk, tracking error, beta, historical VaR, and expected
-  shortfall
+- Five portfolio designs: policy, diversified 60/40, risk parity, minimum volatility, and defensive
+- Long-only constraints with feasibility, concentration, binding-limit, and covariance checks
+- Performance, drawdown, rolling risk, tracking error, beta, historical VaR, and expected shortfall
 - VaR breach matching and Kupiec unconditional-coverage testing
 - Asset-level volatility contribution with exact portfolio reconciliation
 - Historical stress windows and documented hypothetical scenarios
@@ -37,7 +34,7 @@ views; Power BI is the presentation layer.
 Market data and reference rates
             |
             v
-Validation, caching, and CAD return construction
+Validation, caching, and CAD valuation-level alignment
             |
             v
 DuckDB schema, quality controls, and reporting views
@@ -67,22 +64,24 @@ provider data.
 | Real estate | XRE.TO | Real-asset exposure |
 | Cash / T-bills | CBIL.TO | Liquidity and capital preservation |
 
-VTI and BND are modeled as unhedged CAD returns using backward-aligned USD/CAD observations.
-Before CBIL history begins, the core sample uses a separately flagged cash estimate derived from
-lagged Bank of Canada three-month Treasury-bill yields. A shorter all-observed sample is retained
-as a robustness check.
+VTI and BND are modeled as unhedged CAD returns by causally aligning adjusted price and USD/CAD
+levels to a governed Canadian valuation calendar before calculating returns. Before CBIL history
+begins, the core sample uses a separately flagged cash estimate derived from lagged Bank of Canada
+three-month Treasury-bill yields. A shorter all-observed sample is retained as a robustness check.
 
 ## Methodology
 
 The portfolio definitions are long-only and fully invested. Strategic portfolios use fixed
-weights; risk parity and minimum volatility use a 504-observation covariance estimate with 25%
+weights; risk parity and minimum volatility use a 504-interval covariance estimate with 25%
 diagonal shrinkage after sensitivity analysis across multiple windows and shrinkage levels.
 Optimized histories are explicitly labeled as in-sample backcasts.
 
-Performance uses 252 trading days for annualization. The baseline tail-risk model is 95% one-day
-historical VaR and expected shortfall using the previous 252 returns. Stress testing keeps observed
-historical windows separate from illustrative hypothetical shocks. Rebalancing uses sleeve-specific
-drift bands and produces proposed—not executed—trades.
+Performance uses 252 Canadian valuation intervals for annualization. The baseline tail-risk model
+is 95% one-interval historical VaR and expected shortfall using the previous 252 returns. Stress
+testing keeps observed historical windows separate from illustrative hypothetical shocks.
+Rebalancing uses sleeve-specific drift bands and produces proposed—not executed—trades. Its
+monitoring snapshot assumes targets were reset immediately before the latest 252 return intervals;
+the target-definition date and assumed-reset date are retained separately.
 
 Detailed assumptions are documented in:
 
@@ -94,24 +93,24 @@ Detailed assumptions are documented in:
 
 ## Selected results
 
-The primary analysis uses 2,593 common daily observations from 2016-01-06 through 2026-07-17.
+The primary analysis uses 2,644 Canadian valuation intervals from 2016-01-06 through 2026-07-17.
 These are historical backcasts and model estimates, not forecasts.
 
 | Portfolio | Annualized return | Annualized volatility | Sharpe | Maximum drawdown |
 |---|---:|---:|---:|---:|
-| Diversified 60/40 | 8.15% | 10.21% | 0.63 | -21.23% |
-| Policy | 8.30% | 9.77% | 0.67 | -21.12% |
-| Risk parity | 5.93% | 7.50% | 0.55 | -16.78% |
-| Minimum volatility | 4.94% | 6.43% | 0.48 | -14.99% |
-| Defensive | 7.35% | 7.73% | 0.71 | -16.87% |
+| Diversified 60/40 | 8.73% | 10.17% | 0.69 | -21.23% |
+| Policy | 8.92% | 9.73% | 0.73 | -21.12% |
+| Risk parity | 6.20% | 7.47% | 0.59 | -16.84% |
+| Minimum volatility | 5.11% | 6.40% | 0.51 | -15.01% |
+| Defensive | 7.80% | 7.70% | 0.77 | -16.87% |
 
-The 60/40 portfolio rejects correct unconditional 5% VaR coverage in the core sample, while the
-other four portfolios do not reject at that threshold. Non-rejection is not treated as model
-approval. The current 60/40 drift monitor flags one bond sleeve and proposes a full reset with
-4.24% turnover and an estimated cost of 0.42 basis points.
+None of the five portfolios rejects unconditional 5% VaR coverage in the core sample. The 60/40
+result is borderline (`p = 0.0506`), and non-rejection is not treated as model approval. The
+current 60/40 annual-reset drift monitor flags one bond sleeve and proposes a full reset with 4.42% turnover
+and an estimated cost of 0.45 basis points.
 
-The [institutional portfolio review](reports/institutional_portfolio_review.md) discusses the
-results, trade-offs, and limitations in more detail.
+The [portfolio review](reports/institutional_portfolio_review.md) discusses the results,
+trade-offs, and limitations in more detail.
 
 ## Power BI dashboard
 
@@ -135,7 +134,8 @@ See the [dashboard build guide](powerbi/dashboard_build_guide.md) and
 
 ## Setup
 
-Prerequisites are Python 3.11+ and, to open the dashboard, Power BI Desktop. GNU Make is optional.
+Python 3.11+ is required. The analytical pipeline and tests are cross-platform; Power BI Desktop
+is Windows-only and is needed only to open or refresh the dashboard. GNU Make is optional.
 
 ```powershell
 python -m venv .venv
@@ -148,6 +148,8 @@ The default test configuration disables Python network sockets. Tests use determ
 and do not require credentials or downloaded market data.
 
 ## Running the pipeline
+
+With GNU Make:
 
 ```text
 make build-db
@@ -163,7 +165,26 @@ make rebalance
 make export-powerbi
 ```
 
-`make export-powerbi` writes the ignored local CSV and manifest package under
+Without GNU Make, run the equivalent modules directly:
+
+```powershell
+python -m institutional_portfolio.database data/processed/portfolio.duckdb
+python -m institutional_portfolio.data_ingestion data/processed/portfolio.duckdb
+python -m institutional_portfolio.portfolio_construction data/processed/portfolio.duckdb
+python -m institutional_portfolio.portfolio_construction.sensitivity data/processed/portfolio.duckdb --as-of 2026-07-17
+python -m institutional_portfolio.performance data/processed/portfolio.duckdb --as-of 2026-07-17 --sample-mode CORE
+python -m institutional_portfolio.performance data/processed/portfolio.duckdb --as-of 2026-07-17 --sample-mode ALL_OBSERVED
+python -m institutional_portfolio.risk data/processed/portfolio.duckdb --sample-mode CORE
+python -m institutional_portfolio.risk data/processed/portfolio.duckdb --sample-mode ALL_OBSERVED
+python -m institutional_portfolio.risk data/processed/portfolio.duckdb --analysis contribution --as-of 2026-07-17
+python -m institutional_portfolio.risk data/processed/portfolio.duckdb --analysis backtest --sample-mode CORE
+python -m institutional_portfolio.risk data/processed/portfolio.duckdb --analysis backtest --sample-mode ALL_OBSERVED
+python -m institutional_portfolio.stress_testing data/processed/portfolio.duckdb --as-of 2026-07-17
+python -m institutional_portfolio.rebalancing data/processed/portfolio.duckdb --as-of 2026-07-17
+python -m institutional_portfolio.reporting data/processed/portfolio.duckdb --output data/powerbi_exports --as-of 2026-07-17
+```
+
+The Power BI export writes the ignored local CSV and manifest package under
 `data/powerbi_exports/`. `make synthetic-powerbi-demo` creates deterministic local inputs and an
 isolated PBIP copy for reproducing the synthetic dashboard examples.
 
@@ -195,7 +216,8 @@ python -m pytest
 
 Yahoo Finance through `yfinance` is used for local research ingestion. Downloaded observations are
 not committed or redistributed. ETF proxies introduce fees, tracking differences, inception-date
-constraints, currency exposure, and possible survivorship bias. Historical relationships and
+constraints, currency exposure, and possible survivorship bias. A Canadian valuation calendar
+compresses price paths that occur entirely while Canada is closed. Historical relationships and
 scenario assumptions are not forecasts. VaR is model-dependent and does not bound losses.
 Optimization results are sensitive to inputs.
 

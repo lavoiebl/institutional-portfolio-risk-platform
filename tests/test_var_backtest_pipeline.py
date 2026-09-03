@@ -30,7 +30,8 @@ def _backtest_database(tmp_path: Path) -> Path:
             "weight_as_of_date": pd.Timestamp("2025-01-01").date(),
             "rebalancing_assumption": "DAILY_CONSTANT_WEIGHT",
             "sample_mode": "CORE",
-            "methodology_version": "performance_daily_constant_weight_core_v1",
+            "source_return_methodology_version": "total_return_cad_canadian_calendar_v2",
+            "methodology_version": "performance_daily_constant_weight_core_v2",
         }
     )
     with duckdb.connect(str(path)) as connection:
@@ -44,10 +45,12 @@ def _backtest_database(tmp_path: Path) -> Path:
             connection.execute(
                 "INSERT INTO portfolio_returns (portfolio_id, return_date, portfolio_return, "
                 "benchmark_return, active_return, reporting_currency, result_type, "
-                "weight_as_of_date, rebalancing_assumption, sample_mode, methodology_version) "
+                "weight_as_of_date, rebalancing_assumption, sample_mode, "
+                "source_return_methodology_version, methodology_version) "
                 "SELECT portfolio_id, return_date, portfolio_return, benchmark_return, "
                 "active_return, reporting_currency, result_type, weight_as_of_date, "
-                "rebalancing_assumption, sample_mode, methodology_version FROM backtest_source"
+                "rebalancing_assumption, sample_mode, source_return_methodology_version, "
+                "methodology_version FROM backtest_source"
             )
         finally:
             connection.unregister("backtest_source")

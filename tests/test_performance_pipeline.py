@@ -8,7 +8,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from institutional_portfolio.data_ingestion.pipeline import ASSET_UNIVERSE
+from institutional_portfolio.data_ingestion.pipeline import ASSET_UNIVERSE, METHODOLOGY_VERSION
 from institutional_portfolio.database import build_database
 from institutional_portfolio.performance.pipeline import generate_performance_analytics
 from institutional_portfolio.portfolio_construction.loader import load_portfolio_specs
@@ -42,8 +42,8 @@ def _performance_database(tmp_path: Path) -> Path:
                 connection.execute(
                     "INSERT INTO daily_returns (asset_id, return_date, daily_return, "
                     "reporting_currency, return_source, methodology_version, source_run_id) "
-                    "VALUES (?, ?, ?, 'CAD', 'TEST', 'total_return_cad_v1', 'run')",
-                    [asset.asset_id, return_date, daily_return],
+                    "VALUES (?, ?, ?, 'CAD', 'TEST', ?, 'run')",
+                    [asset.asset_id, return_date, daily_return, METHODOLOGY_VERSION],
                 )
         connection.execute(
             "INSERT INTO reference_rates (series_id, rate_date, annualized_rate, rate_unit, "
@@ -80,6 +80,18 @@ def test_performance_pipeline_is_idempotent_and_lineage_complete(tmp_path: Path)
             "WHERE check_name = 'UNCLASSIFIED_PERFORMANCE_LINEAGE'"
         ).fetchone()
         metric_rows = connection.execute("SELECT COUNT(*) FROM vw_performance_metrics").fetchone()
+        lineage_chain = connection.execute(
+            "SELECT COUNT(*) FROM portfolio_returns "
+            "WHERE methodology_version = 'performance_daily_constant_weight_core_v2' "
+            "AND source_return_methodology_version = ?",
+            [METHODOLOGY_VERSION],
+        ).fetchone()
+        metric_lineage_chain = connection.execute(
+            "SELECT COUNT(*) FROM performance_metrics "
+            "WHERE methodology_version = 'performance_daily_constant_weight_core_v2' "
+            "AND source_return_methodology_version = ?",
+            [METHODOLOGY_VERSION],
+        ).fetchone()
     assert result_types == {
         "HYPOTHETICAL_STATIC_BACKCAST",
         "IN_SAMPLE_OPTIMIZED_BACKCAST",
@@ -88,6 +100,8 @@ def test_performance_pipeline_is_idempotent_and_lineage_complete(tmp_path: Path)
     assert reconciliation is not None and float(reconciliation[0]) <= 1e-10
     assert lineage_errors == (0,)
     assert metric_rows == (first.performance_metric_rows_inserted,)
+    assert lineage_chain == (first.portfolio_return_rows_inserted,)
+    assert metric_lineage_chain == (first.performance_metric_rows_inserted,)
 
 
 def test_performance_revision_conflict_is_rejected(tmp_path: Path) -> None:
@@ -115,3 +129,21 @@ def test_quality_view_detects_active_return_reconciliation_error(tmp_path: Path)
             "WHERE check_name = 'ACTIVE_RETURN_RECONCILIATION'"
         ).fetchone()
     assert count == (1,)
+
+
+def test_performance_source_lineage_revision_is_rejected(tmp_path: Path) -> None:
+    path = _performance_database(tmp_path)
+    generate_performance_analytics(path, date(2026, 1, 12))
+    with duckdb.connect(str(path)) as connection:
+        connection.execute(
+            "UPDATE portfolio_returns SET source_return_methodology_version = 'wrong_v1' "
+            "WHERE portfolio_id = 'POLICY_V1'"
+        )
+        quality = connection.execute(
+            "SELECT COUNT(*) FROM vw_data_quality_checks "
+            "WHERE check_name IN ('UNCLASSIFIED_PERFORMANCE_LINEAGE', "
+            "'MISSING_PERFORMANCE_RETURN_SOURCE')"
+        ).fetchone()
+    assert quality is not None and quality[0] > 0
+    with pytest.raises(ValueError, match="revision conflict"):
+        generate_performance_analytics(path, date(2026, 1, 12))

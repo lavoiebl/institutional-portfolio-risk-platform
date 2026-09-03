@@ -15,9 +15,14 @@ DEFINITION_FOLDER = (
     ROOT / "powerbi" / "dashboard" / "PortfolioRisk.SemanticModel" / "definition"
 )
 MEASURES_FILE = ROOT / "powerbi" / "measures.dax"
+LINEAGE_NAMESPACE = uuid.uuid5(
+    uuid.NAMESPACE_URL,
+    "https://github.com/lavoiebl/institutional-portfolio-risk-platform/powerbi-semantic-model",
+)
 
 DATE_COLUMNS = {
     "as_of_date",
+    "assumed_reset_date",
     "calendar_date",
     "drawdown_date",
     "drift_return_start_date",
@@ -162,13 +167,26 @@ def _m_type(column: str) -> str:
     }[_tmdl_type(column)]
 
 
-def _column_tmdl(column: str, *, is_key: bool = False) -> str:
+def _lineage_tag(object_type: str, *identifiers: str) -> str:
+    identity = "/".join((object_type, *identifiers))
+    return str(uuid.uuid5(LINEAGE_NAMESPACE, identity))
+
+
+def _column_tmdl(table: str, column: str, *, is_key: bool = False) -> str:
     lines = [f"\tcolumn {column}", f"\t\tdataType: {_tmdl_type(column)}"]
     if is_key:
         lines.append("\t\tisKey")
     if column in DATE_COLUMNS:
         lines.append("\t\tformatString: yyyy-mm-dd")
-    lines.extend(("\t\tsummarizeBy: none", f"\t\tsourceColumn: {column}"))
+    lines.extend(
+        (
+            f"\t\tlineageTag: {_lineage_tag('column', table, column)}",
+            "\t\tsummarizeBy: none",
+            f"\t\tsourceColumn: {column}",
+        )
+    )
+    if column in DATE_COLUMNS:
+        lines.extend(("", "\t\tannotation UnderlyingDateTimeDataType = Date"))
     return "\n".join(lines)
 
 
@@ -213,6 +231,10 @@ def _measure_tmdl() -> str:
         lines = block.splitlines()
         if not lines or not lines[0].startswith("measure "):
             raise ValueError("Unexpected measure source format.")
+        match = re.match(r"measure '([^']+)'", lines[0])
+        if match is None:
+            raise ValueError(f"Could not identify measure name: {lines[0]}")
+        measure_name = match.group(1)
         output = [f"\t{lines[0]}"]
         for line in lines[1:]:
             if line.startswith("formatString:"):
@@ -222,6 +244,8 @@ def _measure_tmdl() -> str:
             else:
                 output.append("")
         output.append("\t\tdisplayFolder: Governed Measures")
+        tag = _lineage_tag("measure", "fact_performance_metrics", measure_name)
+        output.append(f"\t\tlineageTag: {tag}")
         rendered.append("\n".join(output))
     return "\n\n".join(rendered)
 
@@ -232,12 +256,16 @@ def _write_tables() -> None:
     measures = _measure_tmdl()
     for contract in POWERBI_EXPORT_CONTRACTS:
         key_columns = set(contract.business_key)
-        table_lines = [f"table {contract.name}"]
+        table_lines = [
+            f"table {contract.name}",
+            f"\tlineageTag: {_lineage_tag('table', contract.name)}",
+        ]
         if contract.name == "dim_dates":
             table_lines.append("\tdataCategory: Time")
         table_lines.append("")
         table_lines.extend(
             _column_tmdl(
+                contract.name,
                 column,
                 is_key=(
                     len(key_columns) == 1
@@ -253,55 +281,74 @@ def _write_tables() -> None:
         (tables_folder / f"{contract.name}.tmdl").write_text(
             "\n\n".join(table_lines) + "\n", encoding="utf-8", newline="\n"
         )
-    sample_dimension = """table dim_sample_modes
-
-	column sample_mode
-		dataType: string
-		isKey
-		summarizeBy: none
-		sourceColumn: sample_mode
-
-	partition dim_sample_modes = m
-		mode: import
-		source =
-			#table(type table [sample_mode = text], {{"CORE"}, {"ALL_OBSERVED"}})
-"""
+    sample_dimension = "\n".join(
+        (
+            "table dim_sample_modes",
+            f'\tlineageTag: {_lineage_tag("table", "dim_sample_modes")}',
+            "",
+            "\tcolumn sample_mode",
+            "\t\tdataType: string",
+            "\t\tisKey",
+            "\t\tlineageTag: "
+            f'{_lineage_tag("column", "dim_sample_modes", "sample_mode")}',
+            "\t\tsummarizeBy: none",
+            "\t\tsourceColumn: sample_mode",
+            "",
+            "\tpartition dim_sample_modes = m",
+            "\t\tmode: import",
+            "\t\tsource =",
+            '\t\t\t#table(type table [sample_mode = text], {{"CORE"}, {"ALL_OBSERVED"}})',
+            "",
+        )
+    )
     (tables_folder / "dim_sample_modes.tmdl").write_text(
         sample_dimension, encoding="utf-8", newline="\n"
     )
-    comparison_dimension = """table dim_portfolio_comparison
-
-	column portfolio_id
-		dataType: string
-		isKey
-		summarizeBy: none
-		sourceColumn: portfolio_id
-
-	column portfolio_name
-		dataType: string
-		summarizeBy: none
-		sourceColumn: portfolio_name
-		sortByColumn: sort_order
-
-	column sort_order
-		dataType: int64
-		summarizeBy: none
-		sourceColumn: sort_order
-
-	partition dim_portfolio_comparison = m
-		mode: import
-		source =
-			#table(
-				type table [portfolio_id = text, portfolio_name = text, sort_order = Int64.Type],
-				{
-					{"POLICY_V1", "Policy", 1},
-					{"BENCHMARK_60_40_V1", "60/40 Benchmark", 2},
-					{"RISK_PARITY_V1", "Risk Parity", 3},
-					{"MINIMUM_VOLATILITY_V1", "Minimum Volatility", 4},
-					{"STRESS_RESILIENT_V1", "Stress Resilient", 5}
-				}
-			)
-"""
+    comparison_dimension = "\n".join(
+        (
+            "table dim_portfolio_comparison",
+            f'\tlineageTag: {_lineage_tag("table", "dim_portfolio_comparison")}',
+            "",
+            "\tcolumn portfolio_id",
+            "\t\tdataType: string",
+            "\t\tisKey",
+            "\t\tlineageTag: "
+            f'{_lineage_tag("column", "dim_portfolio_comparison", "portfolio_id")}',
+            "\t\tsummarizeBy: none",
+            "\t\tsourceColumn: portfolio_id",
+            "",
+            "\tcolumn portfolio_name",
+            "\t\tdataType: string",
+            "\t\tlineageTag: "
+            f'{_lineage_tag("column", "dim_portfolio_comparison", "portfolio_name")}',
+            "\t\tsummarizeBy: none",
+            "\t\tsourceColumn: portfolio_name",
+            "\t\tsortByColumn: sort_order",
+            "",
+            "\tcolumn sort_order",
+            "\t\tdataType: int64",
+            "\t\tlineageTag: "
+            f'{_lineage_tag("column", "dim_portfolio_comparison", "sort_order")}',
+            "\t\tsummarizeBy: none",
+            "\t\tsourceColumn: sort_order",
+            "",
+            "\tpartition dim_portfolio_comparison = m",
+            "\t\tmode: import",
+            "\t\tsource =",
+            "\t\t\t#table(",
+            "\t\t\t\ttype table [portfolio_id = text, portfolio_name = text, "
+            "sort_order = Int64.Type],",
+            "\t\t\t\t{",
+            '\t\t\t\t\t{"POLICY_V1", "Policy", 1},',
+            '\t\t\t\t\t{"BENCHMARK_60_40_V1", "60/40 Benchmark", 2},',
+            '\t\t\t\t\t{"RISK_PARITY_V2", "Risk Parity", 3},',
+            '\t\t\t\t\t{"MINIMUM_VOLATILITY_V2", "Minimum Volatility", 4},',
+            '\t\t\t\t\t{"STRESS_RESILIENT_V1", "Stress Resilient", 5}',
+            "\t\t\t\t}",
+            "\t\t\t)",
+            "",
+        )
+    )
     (tables_folder / "dim_portfolio_comparison.tmdl").write_text(
         comparison_dimension, encoding="utf-8", newline="\n"
     )
@@ -331,6 +378,8 @@ def _write_parameter() -> None:
     content = (
         f'expression ExportFolder = "{TRACKED_EXPORT_FOLDER}" '
         'meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]\n'
+        f'\tlineageTag: {_lineage_tag("expression", "ExportFolder")}\n\n'
+        "\tannotation PBI_ResultType = Text\n"
     )
     (DEFINITION_FOLDER / "expressions.tmdl").write_text(
         content, encoding="utf-8", newline="\n"

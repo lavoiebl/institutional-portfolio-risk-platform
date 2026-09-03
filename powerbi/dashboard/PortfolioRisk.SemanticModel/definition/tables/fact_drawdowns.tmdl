@@ -1,16 +1,19 @@
 table fact_drawdowns
-	lineageTag: ef509797-31a3-4fe9-b261-ae218c3dbefc
+
+	lineageTag: ba086ff3-ea64-5272-95e5-095ddd7a73ee
+
+
 
 	column portfolio_id
 		dataType: string
-		lineageTag: 0f3e5411-042b-4c9f-afc3-f099867e4a85
+		lineageTag: 4758166b-5f6a-5fb8-b8f1-298216a43576
 		summarizeBy: none
 		sourceColumn: portfolio_id
 
 	column drawdown_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
-		lineageTag: a670141a-b46c-4188-b64f-7c2c8e2f77ba
+		lineageTag: deb97d1e-35c7-576e-a126-eaa22af066f1
 		summarizeBy: none
 		sourceColumn: drawdown_date
 
@@ -18,26 +21,26 @@ table fact_drawdowns
 
 	column wealth_index
 		dataType: double
-		lineageTag: a9b7c149-b3d0-43b6-b9bf-045df94d7245
+		lineageTag: 67891f29-f44b-525a-88b2-f557c1ea102b
 		summarizeBy: none
 		sourceColumn: wealth_index
 
 	column running_peak
 		dataType: double
-		lineageTag: 2c1d9cd3-9916-48a3-b365-b32fe9e2d97d
+		lineageTag: 64ec6c8d-c8ec-5c73-b9ae-62686a0f69df
 		summarizeBy: none
 		sourceColumn: running_peak
 
 	column drawdown
 		dataType: double
-		lineageTag: 60e2fd4b-7476-42b6-bd0f-ae38fb5f4c2d
+		lineageTag: a3d5a70c-db1d-5f4f-8cdb-da7691c5fb6c
 		summarizeBy: none
 		sourceColumn: drawdown
 
 	column peak_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
-		lineageTag: e851bd70-0f44-4c6a-b13d-36c89ac9b255
+		lineageTag: 44fcae6e-fc4c-5663-912f-f2b1d9a2eba4
 		summarizeBy: none
 		sourceColumn: peak_date
 
@@ -46,7 +49,7 @@ table fact_drawdowns
 	column recovery_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
-		lineageTag: e48c04a5-1825-4757-a9be-1d96ae74b6c8
+		lineageTag: bfb4e199-4da0-538f-a8d0-accdfbd8587c
 		summarizeBy: none
 		sourceColumn: recovery_date
 
@@ -54,20 +57,20 @@ table fact_drawdowns
 
 	column reporting_currency
 		dataType: string
-		lineageTag: c0896998-cbea-4290-ac2d-6d9db680c604
+		lineageTag: cf5a3edb-568d-5690-a791-84250d0519eb
 		summarizeBy: none
 		sourceColumn: reporting_currency
 
 	column result_type
 		dataType: string
-		lineageTag: 1dcaf39b-48d4-46f1-8e3c-fbc1e872df7f
+		lineageTag: 297d3311-1105-5334-a842-507451bfc23a
 		summarizeBy: none
 		sourceColumn: result_type
 
 	column weight_as_of_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
-		lineageTag: debdf904-87ec-4716-ab1f-3c12e51f9b33
+		lineageTag: 7f5629c2-0f9c-54c8-ba05-e3d26978f37e
 		summarizeBy: none
 		sourceColumn: weight_as_of_date
 
@@ -75,35 +78,36 @@ table fact_drawdowns
 
 	column rebalancing_assumption
 		dataType: string
-		lineageTag: 97690fa0-fea5-40d6-8902-854fde120dc9
+		lineageTag: 816e1dc5-4966-5896-ab5b-f212a79122a0
 		summarizeBy: none
 		sourceColumn: rebalancing_assumption
 
 	column sample_mode
 		dataType: string
-		lineageTag: ec89a5ae-44ee-40d3-87de-e769006e9ac2
+		lineageTag: daaa33c0-6d47-59cb-b376-233fda7153db
 		summarizeBy: none
 		sourceColumn: sample_mode
 
 	column source_methodology_version
 		dataType: string
-		lineageTag: 3efe63eb-9fc7-4b97-a0e9-1f5ac26d265c
+		lineageTag: 91950b9a-c80f-5c68-9dd8-d2d880f95456
 		summarizeBy: none
 		sourceColumn: source_methodology_version
 
 	column methodology_version
 		dataType: string
-		lineageTag: 57fc6b47-c645-4e0b-a440-fe88f886dce9
+		lineageTag: af7516f4-affe-5492-98e0-79f1ca86c11a
 		summarizeBy: none
 		sourceColumn: methodology_version
+
+
 
 	partition fact_drawdowns = m
 		mode: import
 		source =
-				let
-					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_drawdowns.csv")), [Delimiter = ",", Columns = 14, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
-					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"portfolio_id", type text}, {"drawdown_date", type date}, {"wealth_index", type number}, {"running_peak", type number}, {"drawdown", type number}, {"peak_date", type date}, {"recovery_date", type date}, {"reporting_currency", type text}, {"result_type", type text}, {"weight_as_of_date", type date}, {"rebalancing_assumption", type text}, {"sample_mode", type text}, {"source_methodology_version", type text}, {"methodology_version", type text}}, "en-CA")
-				in
-					TypedColumns
-
+			let
+				Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_drawdowns.csv")), [Delimiter = ",", Columns = 14, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"portfolio_id", type text}, {"drawdown_date", type date}, {"wealth_index", type number}, {"running_peak", type number}, {"drawdown", type number}, {"peak_date", type date}, {"recovery_date", type date}, {"reporting_currency", type text}, {"result_type", type text}, {"weight_as_of_date", type date}, {"rebalancing_assumption", type text}, {"sample_mode", type text}, {"source_methodology_version", type text}, {"methodology_version", type text}}, "en-CA")
+			in
+				TypedColumns

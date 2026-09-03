@@ -34,6 +34,7 @@ def main() -> None:
     )
     print(
         f"Loaded {summary.price_rows_inserted} prices and "
+        f"{summary.valuation_rows_inserted} aligned CAD valuations and "
         f"{summary.return_rows_inserted} CAD returns plus "
         f"{summary.reference_rate_rows_inserted} reference rates for "
         f"{summary.assets_loaded} assets "

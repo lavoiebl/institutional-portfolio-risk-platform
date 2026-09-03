@@ -11,6 +11,7 @@ from institutional_portfolio.data_ingestion import (
     CachedProvider,
     FixtureCsvProvider,
     FixtureRateProvider,
+    align_cad_valuations,
     build_blended_cash_returns,
     calculate_cad_returns,
     ingest_market_data,
@@ -79,6 +80,30 @@ def test_validation_rejects_invalid_observations(mutation: object, message: str)
         validate_market_data(data, "TEST.TO", "CAD", START_DATE, END_DATE)
 
 
+def test_validation_preserves_provider_labeled_dates_across_timezones() -> None:
+    """Trading-date labels survive differing offsets and daylight-saving changes."""
+    frame = pd.DataFrame(
+        {
+            "price_date": [
+                "2024-01-02 00:00:00-05:00",
+                "2024-07-02 00:00:00-04:00",
+            ],
+            "raw_close": [100.0, 101.0],
+            "adjusted_close": [100.0, 101.0],
+        }
+    )
+
+    result = validate_market_data(
+        MarketData("TEST.TO", "CAD", frame),
+        "TEST.TO",
+        "CAD",
+        date(2024, 1, 2),
+        date(2024, 7, 2),
+    )
+
+    assert result["price_date"].dt.date.tolist() == [date(2024, 1, 2), date(2024, 7, 2)]
+
+
 def test_usd_returns_include_unhedged_fx_movement() -> None:
     """USD asset returns reflect both adjusted-price and USD/CAD changes."""
     provider = FixtureCsvProvider(FIXTURE_PATH)
@@ -93,7 +118,13 @@ def test_usd_returns_include_unhedged_fx_movement() -> None:
         END_DATE,
     )
 
-    result = calculate_cad_returns(usd, "USD", fx)
+    valuations = align_cad_valuations(
+        usd,
+        "USD",
+        pd.Series(pd.to_datetime(["2024-01-02", "2024-01-03", "2024-01-04"])),
+        fx,
+    )
+    result = calculate_cad_returns(valuations)
 
     assert result["daily_return"].iloc[0] == pytest.approx((99.0 * 1.36) / (98.0 * 1.35) - 1)
     assert result["daily_return"].iloc[1] == pytest.approx((100.0 * 1.34) / (99.0 * 1.36) - 1)
@@ -119,7 +150,7 @@ def test_blended_cash_uses_lagged_model_then_observed_cbil() -> None:
     assert result["is_model_estimate"].tolist() == [True, False]
     assert result["return_source"].tolist() == [
         "BANK_OF_CANADA_V80691344_MODEL",
-        "YAHOO_ADJUSTED_CBIL",
+        "YAHOO_ADJUSTED_CBIL_CANADIAN_CALENDAR",
     ]
 
 
@@ -149,6 +180,9 @@ def test_fixture_pipeline_loads_duckdb_and_is_idempotent(tmp_path: Path) -> None
     with duckdb.connect(str(database_path)) as connection:
         asset_count = connection.execute("SELECT COUNT(*) FROM assets").fetchone()[0]
         price_count = connection.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
+        valuation_count = connection.execute(
+            "SELECT COUNT(*) FROM asset_valuations"
+        ).fetchone()[0]
         return_count = connection.execute("SELECT COUNT(*) FROM daily_returns").fetchone()[0]
         reference_rate_count = connection.execute(
             "SELECT COUNT(*) FROM reference_rates"
@@ -166,18 +200,21 @@ def test_fixture_pipeline_loads_duckdb_and_is_idempotent(tmp_path: Path) -> None
 
     assert first.assets_loaded == 8
     assert first.price_rows_inserted == 23
+    assert first.valuation_rows_inserted == 23
     assert first.return_rows_inserted == 16
     assert first.reference_rate_rows_inserted == 2
     assert second.price_rows_inserted == 0
+    assert second.valuation_rows_inserted == 0
     assert second.return_rows_inserted == 0
     assert second.reference_rate_rows_inserted == 0
     assert asset_count == 8
     assert price_count == 23
+    assert valuation_count == 23
     assert return_count == 16
     assert reference_rate_count == 2
     assert currencies == [("CAD",)]
     assert quality_count == 0
     assert cash_lineage == [
         ("BANK_OF_CANADA_V80691344_MODEL", True),
-        ("YAHOO_ADJUSTED_CBIL", False),
+        ("YAHOO_ADJUSTED_CBIL_CANADIAN_CALENDAR", False),
     ]

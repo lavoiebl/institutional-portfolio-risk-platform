@@ -30,7 +30,8 @@ def _risk_database(tmp_path: Path) -> Path:
             "weight_as_of_date": pd.Timestamp("2025-01-01").date(),
             "rebalancing_assumption": "DAILY_CONSTANT_WEIGHT",
             "sample_mode": "CORE",
-            "methodology_version": "performance_daily_constant_weight_core_v1",
+            "source_return_methodology_version": "total_return_cad_canadian_calendar_v2",
+            "methodology_version": "performance_daily_constant_weight_core_v2",
         }
     )
     with duckdb.connect(str(path)) as connection:
@@ -44,10 +45,12 @@ def _risk_database(tmp_path: Path) -> Path:
             connection.execute(
                 "INSERT INTO portfolio_returns (portfolio_id, return_date, portfolio_return, "
                 "benchmark_return, active_return, reporting_currency, result_type, "
-                "weight_as_of_date, rebalancing_assumption, sample_mode, methodology_version) "
+                "weight_as_of_date, rebalancing_assumption, sample_mode, "
+                "source_return_methodology_version, methodology_version) "
                 "SELECT portfolio_id, return_date, portfolio_return, benchmark_return, "
                 "active_return, reporting_currency, result_type, weight_as_of_date, "
-                "rebalancing_assumption, sample_mode, methodology_version FROM risk_source"
+                "rebalancing_assumption, sample_mode, source_return_methodology_version, "
+                "methodology_version FROM risk_source"
             )
         finally:
             connection.unregister("risk_source")
@@ -79,11 +82,15 @@ def test_risk_pipeline_is_idempotent_and_lineage_complete(tmp_path: Path) -> Non
         windows = connection.execute(
             "SELECT DISTINCT window_days FROM vw_rolling_risk ORDER BY window_days"
         ).fetchall()
+        source_methods = connection.execute(
+            "SELECT DISTINCT source_methodology_version FROM drawdowns"
+        ).fetchall()
     assert lineage_errors == (0,)
     assert var_reconciliation is not None
     assert float(var_reconciliation[0]) >= 0
     assert int(var_reconciliation[1]) == 8
     assert windows == [(63,), (252,)]
+    assert source_methods == [("performance_daily_constant_weight_core_v2",)]
 
 
 def test_risk_revision_conflict_rolls_back(tmp_path: Path) -> None:

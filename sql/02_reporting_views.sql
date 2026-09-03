@@ -56,13 +56,15 @@ SELECT
     pr.weight_as_of_date,
     pr.rebalancing_assumption,
     pr.sample_mode,
+    pr.source_return_methodology_version,
     pr.methodology_version
 FROM portfolio_returns AS pr
 JOIN portfolios AS p ON p.portfolio_id = pr.portfolio_id
 GROUP BY
     pr.portfolio_id, p.portfolio_name, date_trunc('month', pr.return_date),
     pr.reporting_currency, pr.result_type, pr.weight_as_of_date,
-    pr.rebalancing_assumption, pr.sample_mode, pr.methodology_version;
+    pr.rebalancing_assumption, pr.sample_mode, pr.source_return_methodology_version,
+    pr.methodology_version;
 
 CREATE OR REPLACE VIEW vw_portfolio_vs_benchmark AS
 SELECT
@@ -79,6 +81,7 @@ SELECT
     pr.weight_as_of_date,
     pr.rebalancing_assumption,
     pr.sample_mode,
+    pr.source_return_methodology_version,
     pr.methodology_version
 FROM portfolio_returns AS pr
 JOIN portfolios AS p ON p.portfolio_id = pr.portfolio_id
@@ -309,6 +312,7 @@ SELECT
     rr.status,
     rr.recommendation,
     rr.rule_version,
+    rr.assumed_reset_date,
     rr.drift_return_start_date,
     rr.drift_observation_count,
     rr.snapshot_type,
@@ -353,6 +357,7 @@ SELECT
     rr.status,
     rr.recommendation,
     rr.rule_version,
+    rr.assumed_reset_date,
     rr.drift_return_start_date,
     rr.drift_observation_count,
     rr.snapshot_type,
@@ -392,6 +397,7 @@ SELECT
     pm.reporting_currency,
     pm.annualization_factor,
     pm.risk_free_series_id,
+    pm.source_return_methodology_version,
     pm.methodology_version
 FROM performance_metrics AS pm
 JOIN portfolios AS p ON p.portfolio_id = pm.portfolio_id;
@@ -413,6 +419,50 @@ WITH latest_price_date AS (
           FROM portfolios AS p
           WHERE p.benchmark_portfolio_id = pw.portfolio_id
       )
+), valuation_return_arithmetic AS (
+    SELECT
+        av.asset_id,
+        av.valuation_date,
+        av.methodology_version,
+        av.cad_adjusted_value,
+        LAG(av.cad_adjusted_value) OVER (
+            PARTITION BY av.asset_id, av.methodology_version
+            ORDER BY av.valuation_date
+        ) AS prior_cad_adjusted_value
+    FROM asset_valuations AS av
+), modeled_cash_arithmetic AS (
+    SELECT
+        dr.asset_id,
+        dr.return_date,
+        dr.daily_return,
+        dr.source_run_id,
+        prior.valuation_date AS accrual_start,
+        rr.rate_date,
+        rr.annualized_rate
+    FROM daily_returns AS dr
+    JOIN asset_valuations AS endpoint
+      ON endpoint.asset_id = dr.asset_id
+     AND endpoint.valuation_date = dr.return_date
+     AND endpoint.methodology_version = dr.methodology_version
+    JOIN LATERAL (
+        SELECT av.valuation_date
+        FROM asset_valuations AS av
+        WHERE av.asset_id = dr.asset_id
+          AND av.methodology_version = dr.methodology_version
+          AND av.valuation_date < dr.return_date
+        ORDER BY av.valuation_date DESC
+        LIMIT 1
+    ) AS prior ON TRUE
+    LEFT JOIN LATERAL (
+        SELECT ref.rate_date, ref.annualized_rate
+        FROM reference_rates AS ref
+        WHERE ref.series_id = 'V80691344'
+          AND ref.rate_date <= prior.valuation_date
+        ORDER BY ref.rate_date DESC
+        LIMIT 1
+    ) AS rr ON TRUE
+    WHERE dr.is_model_estimate
+      AND dr.return_source = 'BANK_OF_CANADA_V80691344_MODEL'
 ), quality_results AS (
     SELECT
         'DUPLICATE_PRICE' AS check_name,
@@ -493,14 +543,87 @@ WITH latest_price_date AS (
 
     UNION ALL
     SELECT
-        'RETURN_PRICE_DATE_ALIGNMENT', 'ERROR', 'daily_returns',
+        'RETURN_VALUATION_ALIGNMENT', 'ERROR', 'daily_returns',
         dr.asset_id || '|' || CAST(dr.return_date AS VARCHAR),
-        'Missing same-date price', 'Every daily return date must have a corresponding price',
+        'Missing aligned valuation',
+        'Every observed return must have a same-method aligned CAD valuation endpoint',
         CURRENT_TIMESTAMP, dr.source_run_id
     FROM daily_returns AS dr
+    LEFT JOIN asset_valuations AS av
+        ON av.asset_id = dr.asset_id
+        AND av.valuation_date = dr.return_date
+        AND av.methodology_version = dr.methodology_version
+    WHERE av.asset_id IS NULL AND NOT dr.is_model_estimate
+
+    UNION ALL
+    SELECT
+        'VALUATION_SOURCE_RECONCILIATION', 'ERROR', 'asset_valuations',
+        av.asset_id || '|' || CAST(av.valuation_date AS VARCHAR),
+        'currency=' || av.trading_currency
+            || '|source=' || CAST(av.source_price_date AS VARCHAR)
+            || '|local=' || CAST(av.local_adjusted_close AS VARCHAR),
+        'Valuation currency and local adjusted level must match the governed source price',
+        CURRENT_TIMESTAMP, av.source_run_id
+    FROM asset_valuations AS av
+    JOIN assets AS a ON a.asset_id = av.asset_id
     LEFT JOIN prices AS px
-        ON px.asset_id = dr.asset_id AND px.price_date = dr.return_date
-    WHERE px.asset_id IS NULL AND NOT dr.is_model_estimate
+        ON px.asset_id = av.asset_id
+        AND px.price_date = av.source_price_date
+    WHERE av.trading_currency != a.trading_currency
+       OR px.asset_id IS NULL
+       OR px.currency != av.trading_currency
+       OR ABS(px.adjusted_close - av.local_adjusted_close) > 0.0000001
+
+    UNION ALL
+    SELECT
+        'VALUATION_CAD_ARITHMETIC', 'ERROR', 'asset_valuations',
+        av.asset_id || '|' || CAST(av.valuation_date AS VARCHAR),
+        CAST(av.cad_adjusted_value AS VARCHAR),
+        'CAD value must equal the local level for CAD assets or local level times backward-aligned USD/CAD for USD assets',
+        CURRENT_TIMESTAMP, av.source_run_id
+    FROM asset_valuations AS av
+    WHERE ABS(
+        av.cad_adjusted_value
+        - CASE
+            WHEN av.trading_currency = 'CAD' THEN av.local_adjusted_close
+            ELSE av.local_adjusted_close * av.usd_cad
+          END
+    ) > 0.0000001
+
+    UNION ALL
+    SELECT
+        'OBSERVED_RETURN_ARITHMETIC', 'ERROR', 'daily_returns',
+        dr.asset_id || '|' || CAST(dr.return_date AS VARCHAR),
+        CAST(dr.daily_return AS VARCHAR),
+        'Observed return must equal the change between consecutive same-method CAD valuation levels',
+        CURRENT_TIMESTAMP, dr.source_run_id
+    FROM daily_returns AS dr
+    JOIN valuation_return_arithmetic AS vra
+        ON vra.asset_id = dr.asset_id
+        AND vra.valuation_date = dr.return_date
+        AND vra.methodology_version = dr.methodology_version
+    WHERE NOT dr.is_model_estimate
+      AND vra.prior_cad_adjusted_value IS NOT NULL
+      AND ABS(
+          dr.daily_return
+          - (vra.cad_adjusted_value / vra.prior_cad_adjusted_value - 1.0)
+      ) > 0.000000001
+
+    UNION ALL
+    SELECT
+        'MODELED_CASH_RETURN_ARITHMETIC', 'ERROR', 'daily_returns',
+        mca.asset_id || '|' || CAST(mca.return_date AS VARCHAR),
+        CAST(mca.daily_return AS VARCHAR),
+        'Modeled cash must use the latest prior T-bill rate within 14 days and ACT/365 accrual',
+        CURRENT_TIMESTAMP, mca.source_run_id
+    FROM modeled_cash_arithmetic AS mca
+    WHERE mca.rate_date IS NULL
+       OR DATE_DIFF('day', mca.rate_date, mca.accrual_start) > 14
+       OR ABS(
+           mca.daily_return
+           - mca.annualized_rate
+               * DATE_DIFF('day', mca.accrual_start, mca.return_date) / 365.0
+       ) > 0.000000001
 
     UNION ALL
     SELECT
@@ -560,13 +683,54 @@ WITH latest_price_date AS (
         pr.portfolio_id || '|' || CAST(pr.return_date AS VARCHAR) || '|'
             || pr.methodology_version,
         pr.result_type || '|' || pr.rebalancing_assumption || '|'
-            || COALESCE(CAST(pr.weight_as_of_date AS VARCHAR), 'NULL'),
-        'Stored portfolio returns require classified result, weight date, and rebalancing rule',
+            || COALESCE(CAST(pr.weight_as_of_date AS VARCHAR), 'NULL') || '|'
+            || pr.source_return_methodology_version,
+        'Stored portfolio returns require classified result, weight date, rebalancing rule, and source-return lineage',
         CURRENT_TIMESTAMP, NULL
     FROM portfolio_returns AS pr
     WHERE pr.result_type = 'UNCLASSIFIED'
        OR pr.rebalancing_assumption = 'UNCLASSIFIED'
        OR pr.weight_as_of_date IS NULL
+       OR pr.source_return_methodology_version = 'UNCLASSIFIED'
+       OR (
+            pr.methodology_version LIKE 'performance_daily_constant_weight_%_v2'
+            AND pr.source_return_methodology_version
+                <> 'total_return_cad_canadian_calendar_v2'
+       )
+
+    UNION ALL
+    SELECT
+        'MISSING_PERFORMANCE_RETURN_SOURCE', 'ERROR', 'portfolio_returns',
+        pr.portfolio_id || '|' || CAST(pr.return_date AS VARCHAR) || '|'
+            || pr.methodology_version,
+        pr.source_return_methodology_version,
+        'Portfolio-return source methodology must exist in governed daily returns',
+        CURRENT_TIMESTAMP, NULL
+    FROM portfolio_returns AS pr
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM daily_returns AS dr
+        WHERE dr.methodology_version = pr.source_return_methodology_version
+    )
+
+    UNION ALL
+    SELECT
+        'PERFORMANCE_METRIC_LINEAGE_MISMATCH', 'ERROR', 'performance_metrics',
+        pm.portfolio_id || '|' || CAST(pm.as_of_date AS VARCHAR) || '|'
+            || pm.sample_mode || '|' || pm.methodology_version,
+        pm.source_return_methodology_version,
+        'Performance metrics must match the source-return lineage of their daily portfolio returns',
+        CURRENT_TIMESTAMP, NULL
+    FROM performance_metrics AS pm
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM portfolio_returns AS pr
+        WHERE pr.portfolio_id = pm.portfolio_id
+          AND pr.sample_mode = pm.sample_mode
+          AND pr.methodology_version = pm.methodology_version
+          AND pr.source_return_methodology_version
+              = pm.source_return_methodology_version
+    )
 
     UNION ALL
     SELECT
@@ -781,8 +945,52 @@ WITH latest_price_date AS (
        OR result_type = 'UNCLASSIFIED'
        OR source_methodology_version = 'UNCLASSIFIED'
        OR drift_method = 'UNCLASSIFIED'
+       OR assumed_reset_date IS NULL
        OR drift_return_start_date IS NULL
        OR weight_as_of_date IS NULL
+
+    UNION ALL
+    SELECT
+        'INVALID_REBALANCE_EFFECTIVE_DATE', 'ERROR', 'rebalance_runs',
+        rr.rebalance_run_id,
+        'weight=' || CAST(rr.weight_as_of_date AS VARCHAR)
+            || '|reset=' || CAST(rr.assumed_reset_date AS VARCHAR)
+            || '|drift_start=' || CAST(rr.drift_return_start_date AS VARCHAR)
+            || '|observations=' || CAST(rr.drift_observation_count AS VARCHAR),
+        'Drift must follow an explicit assumed reset, use no more than 252 intervals, and match governed source-return dates',
+        CURRENT_TIMESTAMP, NULL
+    FROM rebalance_runs AS rr
+    WHERE rr.assumed_reset_date < rr.weight_as_of_date
+       OR rr.drift_return_start_date <= rr.assumed_reset_date
+       OR rr.drift_observation_count > 252
+       OR rr.drift_observation_count <> (
+            SELECT COUNT(DISTINCT dr.return_date)
+            FROM daily_returns AS dr
+            WHERE dr.methodology_version = rr.source_methodology_version
+              AND dr.return_date BETWEEN rr.drift_return_start_date AND rr.as_of_date
+       )
+       OR (
+            (SELECT COUNT(DISTINCT dr.return_date)
+             FROM daily_returns AS dr
+             WHERE dr.methodology_version = rr.source_methodology_version
+               AND dr.return_date > rr.weight_as_of_date
+               AND dr.return_date <= rr.as_of_date) > 252
+            AND rr.assumed_reset_date IS DISTINCT FROM (
+                SELECT MAX(dr.return_date)
+                FROM daily_returns AS dr
+                WHERE dr.methodology_version = rr.source_methodology_version
+                  AND dr.return_date < rr.drift_return_start_date
+                  AND dr.return_date > rr.weight_as_of_date
+            )
+       )
+       OR (
+            (SELECT COUNT(DISTINCT dr.return_date)
+             FROM daily_returns AS dr
+             WHERE dr.methodology_version = rr.source_methodology_version
+               AND dr.return_date > rr.weight_as_of_date
+               AND dr.return_date <= rr.as_of_date) <= 252
+            AND rr.assumed_reset_date != rr.weight_as_of_date
+       )
 
     UNION ALL
     SELECT

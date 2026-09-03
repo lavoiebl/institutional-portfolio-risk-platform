@@ -106,10 +106,6 @@ relationship 1c391429-164e-55f6-b6bf-35117f3355fe
 	fromColumn: fact_rebalance_runs.as_of_date
 	toColumn: dim_dates.calendar_date
 
-relationship a8fde23b-c4c4-5204-b566-5f0131d88885
-	fromColumn: fact_rebalance_trades.rebalance_run_id
-	toColumn: fact_rebalance_runs.rebalance_run_id
-
 relationship 81b055a6-8955-53ad-b6bf-9be517fa084d
 	fromColumn: fact_daily_returns.sample_mode
 	toColumn: dim_sample_modes.sample_mode
@@ -150,3 +146,6 @@ relationship ee7092d9-20d8-5ac1-867d-e25c1800f632
 	fromColumn: fact_rebalance_runs.sample_mode
 	toColumn: dim_sample_modes.sample_mode
 
+relationship a8fde23b-c4c4-5204-b566-5f0131d88885
+	fromColumn: fact_rebalance_trades.rebalance_run_id
+	toColumn: fact_rebalance_runs.rebalance_run_id

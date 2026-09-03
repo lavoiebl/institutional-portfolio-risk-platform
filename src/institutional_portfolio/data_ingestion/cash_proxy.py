@@ -10,7 +10,7 @@ import pandas as pd
 from institutional_portfolio.data_ingestion.models import RateData
 
 MODEL_SOURCE = "BANK_OF_CANADA_V80691344_MODEL"
-OBSERVED_SOURCE = "YAHOO_ADJUSTED_CBIL"
+OBSERVED_SOURCE = "YAHOO_ADJUSTED_CBIL_CANADIAN_CALENDAR"
 
 
 def validate_rate_data(

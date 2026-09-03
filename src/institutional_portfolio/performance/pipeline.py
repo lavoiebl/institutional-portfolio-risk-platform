@@ -38,6 +38,7 @@ ResultType = Literal[
 ]
 REBALANCING_ASSUMPTION = "DAILY_CONSTANT_WEIGHT"
 PERFORMANCE_METHODOLOGY_PREFIX = "performance_daily_constant_weight"
+PERFORMANCE_METHODOLOGY_VERSION = 2
 
 METRIC_UNITS = {
     "total_return": "DECIMAL_RETURN",
@@ -67,6 +68,14 @@ class PerformanceLoadSummary:
     methodology_version: str
 
 
+def performance_methodology_version(sample_mode: SampleMode) -> str:
+    """Return the governed performance identity for one source sample."""
+    return (
+        f"{PERFORMANCE_METHODOLOGY_PREFIX}_{sample_mode.lower()}"
+        f"_v{PERFORMANCE_METHODOLOGY_VERSION}"
+    )
+
+
 def generate_performance_analytics(
     database_path: str | Path,
     as_of_date: date,
@@ -82,7 +91,8 @@ def generate_performance_analytics(
     )
     aligned_asset_returns = return_matrix.frame.loc[risk_free.index]
     benchmark_weights = _weights_for_assets(BENCHMARK_60_40.allocations, asset_ids)
-    methodology_version = f"{PERFORMANCE_METHODOLOGY_PREFIX}_{sample_mode.lower()}_v1"
+    methodology_version = performance_methodology_version(sample_mode)
+    source_return_methodology_version = return_matrix.methodology_version
 
     return_rows_inserted = 0
     metric_rows_inserted = 0
@@ -103,6 +113,7 @@ def generate_performance_analytics(
                     result_type,
                     spec.effective_date,
                     sample_mode,
+                    source_return_methodology_version,
                     methodology_version,
                 )
                 metric_rows_inserted += _load_metrics(
@@ -112,6 +123,7 @@ def generate_performance_analytics(
                     result_type,
                     spec.effective_date,
                     sample_mode,
+                    source_return_methodology_version,
                     methodology_version,
                 )
             connection.execute("COMMIT")
@@ -165,6 +177,7 @@ def _load_daily_returns(
     result_type: ResultType,
     weight_as_of_date: date,
     sample_mode: SampleMode,
+    source_return_methodology_version: str,
     methodology_version: str,
 ) -> int:
     existing = {
@@ -172,7 +185,8 @@ def _load_daily_returns(
         for row in connection.execute(
             "SELECT return_date, portfolio_return, benchmark_return, active_return, "
             "reporting_currency, result_type, weight_as_of_date, rebalancing_assumption, "
-            "sample_mode FROM portfolio_returns WHERE portfolio_id = ? "
+            "sample_mode, source_return_methodology_version FROM portfolio_returns "
+            "WHERE portfolio_id = ? "
             "AND methodology_version = ?",
             [portfolio_id, methodology_version],
         ).fetchall()
@@ -193,6 +207,7 @@ def _load_daily_returns(
             weight_as_of_date,
             REBALANCING_ASSUMPTION,
             sample_mode,
+            source_return_methodology_version,
         )
         if key in existing:
             stored = existing[key]
@@ -223,6 +238,7 @@ def _load_daily_returns(
             "weight_as_of_date",
             "rebalancing_assumption",
             "sample_mode",
+            "source_return_methodology_version",
             "methodology_version",
         ]
         connection.register(
@@ -232,10 +248,12 @@ def _load_daily_returns(
             connection.execute(
                 "INSERT INTO portfolio_returns (portfolio_id, return_date, portfolio_return, "
                 "benchmark_return, active_return, reporting_currency, result_type, "
-                "weight_as_of_date, rebalancing_assumption, sample_mode, methodology_version) "
+                "weight_as_of_date, rebalancing_assumption, sample_mode, "
+                "source_return_methodology_version, methodology_version) "
                 "SELECT portfolio_id, return_date, portfolio_return, benchmark_return, "
                 "active_return, reporting_currency, result_type, weight_as_of_date, "
-                "rebalancing_assumption, sample_mode, methodology_version "
+                "rebalancing_assumption, sample_mode, source_return_methodology_version, "
+                "methodology_version "
                 "FROM new_performance_returns"
             )
         finally:
@@ -250,6 +268,7 @@ def _load_metrics(
     result_type: ResultType,
     weight_as_of_date: date,
     sample_mode: SampleMode,
+    source_return_methodology_version: str,
     methodology_version: str,
 ) -> int:
     metric_values = {
@@ -258,9 +277,10 @@ def _load_metrics(
         if field.name in METRIC_UNITS and getattr(metrics, field.name) is not None
     }
     existing = {
-        str(row[0]): float(row[1])
+        str(row[0]): (float(row[1]), str(row[2]))
         for row in connection.execute(
-            "SELECT metric_name, metric_value FROM performance_metrics "
+            "SELECT metric_name, metric_value, source_return_methodology_version "
+            "FROM performance_metrics "
             "WHERE portfolio_id = ? AND as_of_date = ? AND sample_mode = ? "
             "AND methodology_version = ?",
             [portfolio_id, metrics.last_date, sample_mode, methodology_version],
@@ -271,7 +291,11 @@ def _load_metrics(
         value = float(metric_value)
         governed_name = metric_name.upper()
         if governed_name in existing:
-            if abs(existing[governed_name] - value) > 1e-10:
+            stored_value, stored_source_methodology = existing[governed_name]
+            if (
+                abs(stored_value - value) > 1e-10
+                or stored_source_methodology != source_return_methodology_version
+            ):
                 raise ValueError(
                     f"Performance metric revision conflict for {portfolio_id}/{governed_name}"
                 )
@@ -281,7 +305,8 @@ def _load_metrics(
             "observation_count, sample_mode, result_type, weight_as_of_date, "
             "rebalancing_assumption, metric_name, metric_value, metric_unit, "
             "reporting_currency, annualization_factor, risk_free_series_id, "
-            "methodology_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "source_return_methodology_version, methodology_version) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [
                 portfolio_id,
                 metrics.last_date,
@@ -297,6 +322,7 @@ def _load_metrics(
                 metrics.reporting_currency,
                 metrics.annualization_factor,
                 TBILL_SERIES_ID,
+                source_return_methodology_version,
                 methodology_version,
             ],
         )

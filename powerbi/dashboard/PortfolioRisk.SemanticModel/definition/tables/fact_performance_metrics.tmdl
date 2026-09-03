@@ -1,595 +1,25 @@
 table fact_performance_metrics
-	lineageTag: 44d2b50d-2897-4e7e-a68e-24a321252291
 
-	measure 'Annualized Return' =
-			CALCULATE (
-			    MAX ( fact_performance_metrics[metric_value] ),
-			    KEEPFILTERS ( fact_performance_metrics[metric_name] = "ANNUALIZED_RETURN" )
-			)
-		formatString: 0.00%;-0.00%;0.00%
-		displayFolder: Governed Measures
-		lineageTag: ad20c35b-9498-4580-9549-0c471fdabb14
+	lineageTag: 346b7648-aa18-543b-aa6a-e9a349e93bf4
 
-	measure 'Annualized Volatility' =
-			CALCULATE (
-			    MAX ( fact_performance_metrics[metric_value] ),
-			    KEEPFILTERS ( fact_performance_metrics[metric_name] = "ANNUALIZED_VOLATILITY" )
-			)
-		formatString: 0.00%
-		displayFolder: Governed Measures
-		lineageTag: ee13952f-7ef2-4e22-82fb-73188447ca00
 
-	measure 'Downside Deviation' =
-			CALCULATE (
-			    MAX ( fact_performance_metrics[metric_value] ),
-			    KEEPFILTERS ( fact_performance_metrics[metric_name] = "DOWNSIDE_DEVIATION" )
-			)
-		formatString: 0.00%
-		displayFolder: Governed Measures
-
-	measure 'Rolling Volatility 63D' =
-			CALCULATE (
-			    MAX ( fact_rolling_risk[metric_value] ),
-			    KEEPFILTERS ( fact_rolling_risk[metric_name] = "ANNUALIZED_VOLATILITY" ),
-			    KEEPFILTERS ( fact_rolling_risk[window_days] = 63 )
-			)
-		formatString: 0.00%
-		displayFolder: Governed Measures
-
-	measure 'Rolling Volatility 252D' =
-			CALCULATE (
-			    MAX ( fact_rolling_risk[metric_value] ),
-			    KEEPFILTERS ( fact_rolling_risk[metric_name] = "ANNUALIZED_VOLATILITY" ),
-			    KEEPFILTERS ( fact_rolling_risk[window_days] = 252 )
-			)
-		formatString: 0.00%
-		displayFolder: Governed Measures
-
-	measure 'Sharpe Ratio' =
-			CALCULATE (
-			    MAX ( fact_performance_metrics[metric_value] ),
-			    KEEPFILTERS ( fact_performance_metrics[metric_name] = "SHARPE_RATIO" )
-			)
-		formatString: 0.00
-		displayFolder: Governed Measures
-		lineageTag: 613d2758-0e56-4601-979e-068955e72f50
-
-	measure 'Sortino Ratio' =
-			CALCULATE (
-			    MAX ( fact_performance_metrics[metric_value] ),
-			    KEEPFILTERS ( fact_performance_metrics[metric_name] = "SORTINO_RATIO" )
-			)
-		formatString: 0.00
-		displayFolder: Governed Measures
-		lineageTag: fdd839fc-65d1-49d4-81db-028bcc722b55
-
-	measure 'Tracking Error' =
-			CALCULATE (
-			    MAX ( fact_performance_metrics[metric_value] ),
-			    KEEPFILTERS ( fact_performance_metrics[metric_name] = "TRACKING_ERROR" )
-			)
-		formatString: 0.00%
-		displayFolder: Governed Measures
-		lineageTag: 62d1ade6-6c2b-4458-b487-30cdd6b0ef31
-
-	measure 'Information Ratio' =
-			CALCULATE (
-			    MAX ( fact_performance_metrics[metric_value] ),
-			    KEEPFILTERS ( fact_performance_metrics[metric_name] = "INFORMATION_RATIO" )
-			)
-		formatString: 0.00
-		displayFolder: Governed Measures
-		lineageTag: a8f5d1e7-d919-4891-ad58-aa3638ac8337
-
-	measure 'Total Return' =
-			CALCULATE (
-			    MAX ( fact_performance_metrics[metric_value] ),
-			    KEEPFILTERS ( fact_performance_metrics[metric_name] = "TOTAL_RETURN" )
-			)
-		formatString: 0.0%
-		displayFolder: Governed Measures
-		lineageTag: 9d93317e-5355-4135-9e97-0ca7bf292d43
-
-	measure 'Annualized Active Return' =
-			CALCULATE (
-			    MAX ( fact_performance_metrics[metric_value] ),
-			    KEEPFILTERS ( fact_performance_metrics[metric_name] = "ANNUALIZED_ACTIVE_RETURN" )
-			)
-		formatString: +0.00%;-0.00%;0.00%
-		displayFolder: Governed Measures
-		lineageTag: 27f8cfda-988d-4c5e-9206-f8d628b9d2a1
-
-	measure 'Maximum Drawdown' = MIN ( fact_drawdowns[drawdown] )
-		formatString: 0.00%;-0.00%;0.00%
-		displayFolder: Governed Measures
-		lineageTag: 061c50c5-af78-40a2-9f19-25d24b100558
-
-	measure 'Monthly Portfolio Return' = MAX ( fact_monthly_returns[portfolio_return] )
-		formatString: 0.00%;-0.00%;0.00%
-		displayFolder: Governed Measures
-		lineageTag: f22dd3b3-6863-43d1-9a12-b714881f5c47
-
-	measure 'Monthly Benchmark Return' = MAX ( fact_monthly_returns[benchmark_return] )
-		formatString: 0.00%;-0.00%;0.00%
-		displayFolder: Governed Measures
-		lineageTag: 17c2f9ea-e0b1-474f-aaeb-f62de73b23e3
-
-	measure 'Cumulative Portfolio Growth' =
-			VAR CurrentDate = MAX ( dim_dates[calendar_date] )
-			RETURN
-			    PRODUCTX (
-			        FILTER ( ALLSELECTED ( dim_dates[calendar_date] ), dim_dates[calendar_date] <= CurrentDate ),
-			        1 + CALCULATE ( MAX ( fact_daily_returns[portfolio_return] ) )
-			    ) - 1
-		formatString: 0.0%
-		displayFolder: Governed Measures
-		lineageTag: 3ec9cafa-81d3-4a42-a6a3-8c3203dd97c0
-
-	measure 'Cumulative Benchmark Growth' =
-			VAR CurrentDate = MAX ( dim_dates[calendar_date] )
-			RETURN
-			    PRODUCTX (
-			        FILTER ( ALLSELECTED ( dim_dates[calendar_date] ), dim_dates[calendar_date] <= CurrentDate ),
-			        1 + CALCULATE ( MAX ( fact_daily_returns[benchmark_return] ) )
-			    ) - 1
-		formatString: 0.0%
-		displayFolder: Governed Measures
-		lineageTag: ac790c0c-6d8b-4b1a-ac2d-67135b5f8d91
-
-	measure 'Latest VaR Loss' =
-			VAR LatestDate = MAX ( fact_var_backtests[forecast_date] )
-			RETURN CALCULATE ( MAX ( fact_var_backtests[var_loss] ), fact_var_backtests[forecast_date] = LatestDate )
-		formatString: 0.00%
-		displayFolder: Governed Measures
-		lineageTag: b2b64138-b124-4b61-b31a-4c1ad29cead4
-
-	measure 'Latest Expected Shortfall Loss' =
-			VAR LatestDate = MAX ( fact_var_backtests[forecast_date] )
-			RETURN CALCULATE ( MAX ( fact_var_backtests[expected_shortfall_loss] ), fact_var_backtests[forecast_date] = LatestDate )
-		formatString: 0.00%
-		displayFolder: Governed Measures
-		lineageTag: 68f272f8-91ed-465d-bac0-43e8998bce8d
-
-	measure 'Daily Realized Loss' = MAX ( fact_var_backtests[realized_loss] )
-		formatString: 0.00%;-0.00%;0.00%
-		displayFolder: Governed Measures
-
-	measure 'Daily VaR Loss' = MAX ( fact_var_backtests[var_loss] )
-		formatString: 0.00%
-		displayFolder: Governed Measures
-
-	measure 'Breach Loss Marker' =
-			IF (
-			    SELECTEDVALUE ( fact_var_backtests[breach_flag], FALSE () ),
-			    [Daily Realized Loss],
-			    BLANK ()
-			)
-		formatString: 0.00%
-		displayFolder: Governed Measures
-
-	measure 'Observed VaR Breach Rate' = MAX ( fact_var_backtest_summary[observed_breach_rate] )
-		formatString: 0.00%
-		displayFolder: Governed Measures
-		lineageTag: c4cf16bc-47a1-4952-90a4-a5110ea1c8ed
-
-	measure 'Kupiec P Value' = MAX ( fact_var_backtest_summary[kupiec_p_value] )
-		formatString: 0.000
-		displayFolder: Governed Measures
-		lineageTag: 78fb1886-6ff6-4d20-80c8-0706fe35adfa
-
-	measure 'Recovery Date Tooltip' =
-			VAR RecoveryDate =
-			    SELECTEDVALUE ( fact_drawdowns[recovery_date] )
-			RETURN
-			    IF (
-			        ISBLANK ( RecoveryDate ),
-			        "Not recovered by analysis date",
-			        FORMAT ( RecoveryDate, "yyyy-mm-dd" )
-			    )
-		displayFolder: Governed Measures
-
-	measure 'VaR Coverage Interpretation' =
-			VAR CoverageStatus =
-			    SELECTEDVALUE ( fact_var_backtest_summary[coverage_status], "MULTIPLE_RESULTS" )
-			RETURN
-			    SWITCH (
-			        CoverageStatus,
-			        "NOT_REJECTED_5_PERCENT",
-			            "Not rejected (5%) | coverage only; not model approval",
-			        "REJECTED_5_PERCENT",
-			            "Rejected (5%) | coverage only; not model approval",
-			        "Multiple results | coverage only; not model approval"
-			    )
-		displayFolder: Governed Measures
-
-	measure 'Allocation Weight' = SUM ( fact_allocations[weight] )
-		formatString: 0.00%
-		displayFolder: Governed Measures
-		lineageTag: c9817665-63a3-4a43-aeb5-8559a67215a4
-
-	measure 'Current Modeled Weight' =
-			IF (
-			    NOT ISBLANK ( [Allocation Weight] ),
-			    SUM ( fact_rebalance_trades[current_weight] )
-			)
-		formatString: 0.00%
-		displayFolder: Governed Measures
-
-	measure 'Target Rebalance Weight' =
-			IF (
-			    NOT ISBLANK ( [Allocation Weight] ),
-			    SUM ( fact_rebalance_trades[target_weight] )
-			)
-		formatString: 0.00%
-		displayFolder: Governed Measures
-
-	measure 'Target Allocation Weight' = [Allocation Weight]
-		formatString: 0.00%
-		displayFolder: Governed Measures
-
-	measure 'Allocation Drift' = [Current Modeled Weight] - [Target Rebalance Weight]
-		formatString: +0.00%;-0.00%;0.00%
-		displayFolder: Governed Measures
-
-	measure 'Lower Allocation Band' = MAX ( fact_rebalance_trades[lower_band] )
-		formatString: 0.00%
-		displayFolder: Governed Measures
-
-	measure 'Upper Allocation Band' = MAX ( fact_rebalance_trades[upper_band] )
-		formatString: 0.00%
-		displayFolder: Governed Measures
-
-	measure 'Comparison Sleeve Weight' =
-			VAR ComparisonPortfolio =
-			    SELECTEDVALUE ( dim_portfolio_comparison[portfolio_id] )
-			RETURN
-			    CALCULATE (
-			        [Allocation Weight],
-			        REMOVEFILTERS ( dim_portfolios ),
-			        TREATAS ( { ComparisonPortfolio }, dim_portfolios[portfolio_id] )
-			    )
-		formatString: 0.00%
-		displayFolder: Governed Measures
-
-	measure 'Allocation Snapshot Lineage' =
-			VAR SnapshotType =
-			    SELECTEDVALUE ( fact_rebalance_runs[snapshot_type], "MULTIPLE_SNAPSHOTS" )
-			VAR AsOfDate =
-			    SELECTEDVALUE ( fact_rebalance_runs[as_of_date] )
-			VAR Currency =
-			    SELECTEDVALUE ( fact_rebalance_runs[reporting_currency], "MULTI_CURRENCY" )
-			RETURN
-			    SWITCH (
-			        SnapshotType,
-			        "HYPOTHETICAL_NO_TRADE_DRIFT", "Modeled current",
-			        SnapshotType
-			    )
-			        & " | " & Currency & " | "
-			        & IF ( ISBLANK ( AsOfDate ), "n/a", FORMAT ( AsOfDate, "yyyy-mm-dd" ) )
-		displayFolder: Governed Measures
-
-	measure 'Selected Proxy Name' = SELECTEDVALUE ( dim_assets[asset_name], "Multiple proxies" )
-		displayFolder: Governed Measures
-
-	measure 'Selected Asset Class' = SELECTEDVALUE ( dim_asset_classes[name], "Multiple sleeves" )
-		displayFolder: Governed Measures
-
-	measure 'Selected Trading Currency' = SELECTEDVALUE ( dim_assets[trading_currency], "Multiple currencies" )
-		displayFolder: Governed Measures
-
-	measure 'Allocation Construction Method' =
-			IF (
-			    NOT ISBLANK ( [Allocation Weight] ),
-			    SELECTEDVALUE ( dim_portfolios[construction_method], "Multiple methods" )
-			)
-		displayFolder: Governed Measures
-
-	measure 'Allocation Effective Date' =
-			VAR EffectiveDate =
-			    SELECTEDVALUE ( fact_allocations[effective_date] )
-			RETURN
-			    IF (
-			        NOT ISBLANK ( [Allocation Weight] ),
-			        IF ( ISBLANK ( EffectiveDate ), "n/a", FORMAT ( EffectiveDate, "yyyy-mm-dd" ) )
-			    )
-		displayFolder: Governed Measures
-
-	measure 'Allocation Currency' =
-			IF (
-			    NOT ISBLANK ( [Allocation Weight] ),
-			    SELECTEDVALUE ( fact_allocations[base_currency], "Multiple currencies" )
-			)
-		displayFolder: Governed Measures
-
-	measure 'Allocation Methodology' =
-			IF (
-			    NOT ISBLANK ( [Allocation Weight] ),
-			    SELECTEDVALUE ( fact_allocations[methodology_version], "Multiple methodologies" )
-			)
-		displayFolder: Governed Measures
-
-	measure 'Risk Contribution Weight' = MAX ( fact_risk_contributions[weight] )
-		formatString: 0.00%
-		displayFolder: Governed Measures
-		lineageTag: 5ba38a33-cd1b-47f5-865c-534620556f95
-
-	measure 'Percent Risk Contribution' = MAX ( fact_risk_contributions[pct_contribution] )
-		formatString: 0.00%;-0.00%;0.00%
-		displayFolder: Governed Measures
-		lineageTag: 29343278-9468-4b59-bde0-bb4a4cb0564c
-
-	measure 'Portfolio Volatility Estimate' = MAX ( fact_risk_contributions[portfolio_volatility] )
-		formatString: 0.00%
-		displayFolder: Governed Measures
-		lineageTag: dc4489dc-9f21-4498-ac1e-185458fc2f1d
-
-	measure 'Component Volatility Contribution' = SUM ( fact_risk_contributions[component_contribution] )
-		formatString: 0.00%;-0.00%;0.00%
-		displayFolder: Governed Measures
-
-	measure 'Largest Risk Contribution' =
-			MAXX (
-			    ALLSELECTED ( dim_assets[ticker] ),
-			    CALCULATE ( [Percent Risk Contribution] )
-			)
-		formatString: 0.00%;-0.00%;0.00%
-		displayFolder: Governed Measures
-
-	measure 'Largest Risk Contributor' =
-			VAR TopContributor =
-			    TOPN (
-			        1,
-			        ALLSELECTED ( dim_assets[ticker] ),
-			        [Percent Risk Contribution],
-			        DESC,
-			        dim_assets[ticker],
-			        ASC
-			    )
-			RETURN
-			    CONCATENATEX (
-			        TopContributor,
-			        dim_assets[ticker] & " | " & FORMAT ( [Percent Risk Contribution], "0.00%" )
-			    )
-		displayFolder: Governed Measures
-
-	measure 'Risk Contribution Inputs' =
-			VAR Lookback =
-			    SELECTEDVALUE ( fact_risk_contributions[lookback_observations] )
-			VAR Observations =
-			    SELECTEDVALUE ( fact_risk_contributions[observation_count] )
-			VAR Shrinkage =
-			    SELECTEDVALUE ( fact_risk_contributions[diagonal_shrinkage] )
-			VAR Annualization =
-			    SELECTEDVALUE ( fact_risk_contributions[annualization_factor] )
-			VAR SampleMode =
-			    SELECTEDVALUE ( fact_risk_contributions[sample_mode], "Multiple samples" )
-			VAR ResultType =
-			    SELECTEDVALUE ( fact_risk_contributions[result_type], "Multiple result types" )
-			RETURN
-			    "Window "
-			        & FORMAT ( Lookback, "0" )
-			        & " | observations "
-			        & FORMAT ( Observations, "0" )
-			        & " | shrinkage "
-			        & FORMAT ( Shrinkage, "0%" )
-			        & " | annualization "
-			        & FORMAT ( Annualization, "0" )
-			        & " | "
-			        & SampleMode
-			        & " | "
-			        & ResultType
-		displayFolder: Governed Measures
-
-	measure 'Stress Portfolio Impact' = MAX ( fact_stress_tests[portfolio_impact] )
-		formatString: 0.00%;-0.00%;0.00%
-		displayFolder: Governed Measures
-		lineageTag: e408d229-de94-4512-8cd8-ee573122ee7e
-
-	measure 'Comparison Stress Portfolio Impact' =
-			CALCULATE (
-			    [Stress Portfolio Impact],
-			    REMOVEFILTERS ( dim_portfolios ),
-			    TREATAS (
-			        VALUES ( dim_portfolio_comparison[portfolio_id] ),
-			        fact_stress_tests[portfolio_id]
-			    )
-			)
-		formatString: 0.00%;-0.00%;0.00%
-		displayFolder: Governed Measures
-
-	measure 'Stress Scenario Interpretation' =
-			VAR ScenarioType =
-			    SELECTEDVALUE ( dim_scenarios[scenario_type], "MULTIPLE" )
-			VAR HistoricalStart =
-			    SELECTEDVALUE ( dim_scenarios[historical_start_date] )
-			VAR HistoricalEnd =
-			    SELECTEDVALUE ( dim_scenarios[historical_end_date] )
-			RETURN
-			    SWITCH (
-			        ScenarioType,
-			        "HYPOTHETICAL",
-			            "Illustrative shock assumptions | not a forecast",
-			        "HISTORICAL",
-			            IF (
-			                NOT ISBLANK ( HistoricalStart ) && NOT ISBLANK ( HistoricalEnd ),
-			                "Observed window | "
-			                    & FORMAT ( HistoricalStart, "yyyy-mm-dd" )
-			                    & " to "
-			                    & FORMAT ( HistoricalEnd, "yyyy-mm-dd" ),
-			                "Observed historical windows | hover a scenario for dates"
-			            ),
-			        "Mixed historical and illustrative scenarios"
-			    )
-		displayFolder: Governed Measures
-
-	measure 'Stress Result Lineage' =
-			SELECTEDVALUE ( fact_stress_tests[result_type], "Multiple result types" )
-			    & " | "
-			    & SELECTEDVALUE ( fact_stress_tests[reporting_currency], "Multiple currencies" )
-			    & " | "
-			    & SELECTEDVALUE ( fact_stress_tests[calculation_method], "Multiple methods" )
-		displayFolder: Governed Measures
-
-	measure 'Stress Impact Display' =
-			VAR Impact =
-			    [Comparison Stress Portfolio Impact]
-			RETURN
-			    IF (
-			        ISBLANK ( Impact ),
-			        BLANK (),
-			        SWITCH (
-			            TRUE (),
-			            Impact < 0, UNICHAR ( 9660 ) & " " & FORMAT ( Impact, "-0.00%" ),
-			            Impact > 0, UNICHAR ( 9650 ) & " " & FORMAT ( Impact, "+0.00%" ),
-			            UNICHAR ( 8226 ) & " 0.00%"
-			        )
-			    )
-		displayFolder: Governed Measures
-
-	measure 'Stress Contribution' = SUM ( fact_stress_tests[contribution] )
-		formatString: 0.00%;-0.00%;0.00%
-		displayFolder: Governed Measures
-		lineageTag: d7a4e687-546f-4dfe-bc93-57b087105459
-
-	measure 'Rebalance Turnover' = MAX ( fact_rebalance_runs[turnover] )
-		formatString: 0.00%
-		displayFolder: Governed Measures
-		lineageTag: 926c8499-0c8f-4ab0-bf62-a065bc606c34
-
-	measure 'Rebalance Estimated Cost' = MAX ( fact_rebalance_runs[estimated_cost] )
-		formatString: 0.0000%
-		displayFolder: Governed Measures
-		lineageTag: 7d1e428c-bee6-4ba9-8ebe-10694f4a5c22
-
-	measure 'Rebalance Estimated Cost Bps' = [Rebalance Estimated Cost] * 10000
-		formatString: 0.00 "bps"
-		displayFolder: Governed Measures
-
-	measure 'Rebalance Status' = SELECTEDVALUE ( fact_rebalance_runs[status], "MULTIPLE_STATUSES" )
-		displayFolder: Governed Measures
-
-	measure 'Pre-Trade Volatility' = MAX ( fact_rebalance_runs[pre_trade_volatility] )
-		formatString: 0.00%
-		displayFolder: Governed Measures
-		lineageTag: 2c93294d-0e92-4cd4-9c81-3a57f243571a
-
-	measure 'Post-Trade Volatility' = MAX ( fact_rebalance_runs[post_trade_volatility] )
-		formatString: 0.00%
-		displayFolder: Governed Measures
-		lineageTag: 28cf19f0-eb34-4928-b380-eae2fc5a1307
-
-	measure 'Breached Sleeves' = MAX ( fact_rebalance_runs[breach_count] )
-		formatString: 0
-		displayFolder: Governed Measures
-		lineageTag: e9e70a4d-fa72-4d4f-bb17-bf75c9f17947
-
-	measure 'Proposed Trade Weight' = SUM ( fact_rebalance_trades[trade_weight] )
-		formatString: +0.00%;-0.00%;0.00%
-		displayFolder: Governed Measures
-		lineageTag: 255342bf-bba7-4f2f-add7-10914fa43215
-
-	measure 'Rebalance Action' =
-			IF (
-			    ISINSCOPE ( dim_assets[ticker] ),
-			    SELECTEDVALUE ( fact_rebalance_trades[action], "MULTIPLE_ACTIONS" )
-			)
-		displayFolder: Governed Measures
-
-	measure 'Trade Cost Bps' =
-			IF (
-			    ISINSCOPE ( dim_assets[ticker] ),
-			    MAX ( fact_rebalance_trades[cost_bps] )
-			)
-		formatString: 0.00 "bps"
-		displayFolder: Governed Measures
-
-	measure 'Trade Estimated Cost' = SUM ( fact_rebalance_trades[estimated_cost] )
-		formatString: 0.0000%
-		displayFolder: Governed Measures
-
-	measure 'Rebalance Breach Status' =
-			IF (
-			    ISINSCOPE ( dim_assets[ticker] ),
-			    IF (
-			        SELECTEDVALUE ( fact_rebalance_trades[breach_flag], FALSE () ),
-			        "BREACH",
-			        "Within band"
-			    )
-			)
-		displayFolder: Governed Measures
-
-	measure 'Comparison Annualized Return' =
-			VAR ComparisonPortfolio =
-			    SELECTEDVALUE ( dim_portfolio_comparison[portfolio_id] )
-			RETURN
-			    CALCULATE (
-			        [Annualized Return],
-			        REMOVEFILTERS ( dim_portfolios ),
-			        TREATAS ( { ComparisonPortfolio }, dim_portfolios[portfolio_id] )
-			    )
-		formatString: 0.00%;-0.00%;0.00%
-		displayFolder: Governed Measures
-		lineageTag: 95587bc3-acfb-4100-a9d7-e5309f5331f6
-
-	measure 'Comparison Annualized Volatility' =
-			VAR ComparisonPortfolio =
-			    SELECTEDVALUE ( dim_portfolio_comparison[portfolio_id] )
-			RETURN
-			    CALCULATE (
-			        [Annualized Volatility],
-			        REMOVEFILTERS ( dim_portfolios ),
-			        TREATAS ( { ComparisonPortfolio }, dim_portfolios[portfolio_id] )
-			    )
-		formatString: 0.00%
-		displayFolder: Governed Measures
-		lineageTag: 4fe1a38c-8d41-41e4-8a03-7cc5e450e520
-
-	measure 'Rebalance Recommendation' = SELECTEDVALUE ( fact_rebalance_runs[recommendation], "MULTIPLE_RESULTS" )
-		displayFolder: Governed Measures
-		lineageTag: 1b8198fc-2fc2-47ec-bfea-ca121b479338
-
-	measure 'VaR Coverage Status' = SELECTEDVALUE ( fact_var_backtest_summary[coverage_status], "MULTIPLE_RESULTS" )
-		displayFolder: Governed Measures
-		lineageTag: a873865f-0aa6-4961-b380-caefa5a0b616
-
-	measure 'Result Lineage' =
-			VAR ResultType =
-			    SELECTEDVALUE ( fact_performance_metrics[result_type], "MIXED_RESULTS" )
-			VAR ResultLabel =
-			    SWITCH (
-			        ResultType,
-			        "HYPOTHETICAL_STATIC_BACKCAST", "Hypothetical static",
-			        "IN_SAMPLE_OPTIMIZED_BACKCAST", "In-sample optimized",
-			        "HYPOTHETICAL_RULE_BASED_BACKCAST", "Rule-based hypothetical",
-			        ResultType
-			    )
-			VAR Currency =
-			    SELECTEDVALUE ( fact_performance_metrics[reporting_currency], "MULTI_CURRENCY" )
-			VAR Annualization =
-			    SELECTEDVALUE ( fact_performance_metrics[annualization_factor] )
-			RETURN
-			    ResultLabel & " | " & Currency & " | "
-			        & IF ( ISBLANK ( Annualization ), "n/a", FORMAT ( Annualization, "0" ) )
-			        & "d"
-		displayFolder: Governed Measures
-		lineageTag: 9a85c644-1a34-44ff-b21a-619c342b5cc9
 
 	column portfolio_id
 		dataType: string
-		lineageTag: 7f5455a7-5e59-4813-bc7b-421c34198735
+		lineageTag: 3a2e72db-aff1-5f24-98ca-d8b9b51baa7f
 		summarizeBy: none
 		sourceColumn: portfolio_id
 
 	column benchmark_portfolio_id
 		dataType: string
-		lineageTag: 6b0f7fe0-0def-4b18-a1b7-ce0ca3c72a51
+		lineageTag: 80f564d6-9957-5b99-9f37-3a7a874d6f5a
 		summarizeBy: none
 		sourceColumn: benchmark_portfolio_id
 
 	column as_of_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
-		lineageTag: d531af5f-a615-47fa-b922-f6a492c284b4
+		lineageTag: 32eb90c3-10a3-50d3-b32c-cb695f919209
 		summarizeBy: none
 		sourceColumn: as_of_date
 
@@ -598,7 +28,7 @@ table fact_performance_metrics
 	column sample_start_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
-		lineageTag: 626d0cc1-a90c-4493-b911-282341dc51aa
+		lineageTag: 3d23c990-7284-5f52-9e04-7bfc85ebd263
 		summarizeBy: none
 		sourceColumn: sample_start_date
 
@@ -606,26 +36,26 @@ table fact_performance_metrics
 
 	column observation_count
 		dataType: int64
-		lineageTag: 140d8b81-4483-4e26-a13c-f1106b078bea
+		lineageTag: b4be26fd-08a2-5fda-87e9-ae8cad660973
 		summarizeBy: none
 		sourceColumn: observation_count
 
 	column sample_mode
 		dataType: string
-		lineageTag: bf87f23e-ba0c-40a8-9581-0de1ad1d5762
+		lineageTag: 4f45496c-2a37-5bb7-a5c3-a1c707858d77
 		summarizeBy: none
 		sourceColumn: sample_mode
 
 	column result_type
 		dataType: string
-		lineageTag: 61648748-4928-4f68-a6a7-93ed4bca367b
+		lineageTag: 205496b4-c3e2-5a6d-a79c-2d0b51c9dba9
 		summarizeBy: none
 		sourceColumn: result_type
 
 	column weight_as_of_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
-		lineageTag: afad1c5f-5add-4684-a630-da16c1f32273
+		lineageTag: 5a7d8b16-1d32-5825-addc-48b36c8c18fd
 		summarizeBy: none
 		sourceColumn: weight_as_of_date
 
@@ -633,59 +63,714 @@ table fact_performance_metrics
 
 	column rebalancing_assumption
 		dataType: string
-		lineageTag: 8702400d-43cf-461c-8de7-2b6abdbd1461
+		lineageTag: 8b0525bf-2546-5e68-9c53-cc02cad7558c
 		summarizeBy: none
 		sourceColumn: rebalancing_assumption
 
 	column metric_name
 		dataType: string
-		lineageTag: 1ccf9269-3a14-4d22-bcb0-78c779a777a0
+		lineageTag: 9a0b6676-a873-5902-954d-478efc82d054
 		summarizeBy: none
 		sourceColumn: metric_name
 
 	column metric_value
 		dataType: double
-		lineageTag: d79f2e61-38cb-4d21-998e-d08000776163
+		lineageTag: f8f40100-9a6c-5788-b04d-8e1d1595d510
 		summarizeBy: none
 		sourceColumn: metric_value
 
 	column metric_unit
 		dataType: string
-		lineageTag: 444fa688-3255-419c-ac6a-8537b32d88e9
+		lineageTag: 2c00db84-4f39-5af8-bc41-8f1ef63ce751
 		summarizeBy: none
 		sourceColumn: metric_unit
 
 	column reporting_currency
 		dataType: string
-		lineageTag: 8f6e256d-2220-42dc-b9fc-d2f56f17ce3e
+		lineageTag: 0694f644-141f-5756-9843-c76fcf9cb889
 		summarizeBy: none
 		sourceColumn: reporting_currency
 
 	column annualization_factor
 		dataType: int64
-		lineageTag: 1f2ccb48-8730-4d77-86da-44b453991fbd
+		lineageTag: 43ef8db6-2906-584f-b5f6-0314693d4d10
 		summarizeBy: none
 		sourceColumn: annualization_factor
 
 	column risk_free_series_id
 		dataType: string
-		lineageTag: dc22cd81-8f14-47fa-bd35-98b56e363f9a
+		lineageTag: 15a3b4b8-9d67-536f-aa1f-6b3c64f53c63
 		summarizeBy: none
 		sourceColumn: risk_free_series_id
 
+	column source_return_methodology_version
+		dataType: string
+		lineageTag: beec34a2-4860-5c6f-8e7f-9a9e94c0c620
+		summarizeBy: none
+		sourceColumn: source_return_methodology_version
+
 	column methodology_version
 		dataType: string
-		lineageTag: 8c65a2fe-2ec7-43fe-8805-796587d9a494
+		lineageTag: 1d6f09bb-095c-5df0-80b2-1a941178a617
 		summarizeBy: none
 		sourceColumn: methodology_version
+
+
 
 	partition fact_performance_metrics = m
 		mode: import
 		source =
-				let
-					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_performance_metrics.csv")), [Delimiter = ",", Columns = 16, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
-					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"portfolio_id", type text}, {"benchmark_portfolio_id", type text}, {"as_of_date", type date}, {"sample_start_date", type date}, {"observation_count", Int64.Type}, {"sample_mode", type text}, {"result_type", type text}, {"weight_as_of_date", type date}, {"rebalancing_assumption", type text}, {"metric_name", type text}, {"metric_value", type number}, {"metric_unit", type text}, {"reporting_currency", type text}, {"annualization_factor", Int64.Type}, {"risk_free_series_id", type text}, {"methodology_version", type text}}, "en-CA")
-				in
-					TypedColumns
+			let
+				Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_performance_metrics.csv")), [Delimiter = ",", Columns = 17, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"portfolio_id", type text}, {"benchmark_portfolio_id", type text}, {"as_of_date", type date}, {"sample_start_date", type date}, {"observation_count", Int64.Type}, {"sample_mode", type text}, {"result_type", type text}, {"weight_as_of_date", type date}, {"rebalancing_assumption", type text}, {"metric_name", type text}, {"metric_value", type number}, {"metric_unit", type text}, {"reporting_currency", type text}, {"annualization_factor", Int64.Type}, {"risk_free_series_id", type text}, {"source_return_methodology_version", type text}, {"methodology_version", type text}}, "en-CA")
+			in
+				TypedColumns
 
+
+
+	measure 'Annualized Return' =
+		    CALCULATE (
+		        MAX ( fact_performance_metrics[metric_value] ),
+		        KEEPFILTERS ( fact_performance_metrics[metric_name] = "ANNUALIZED_RETURN" )
+		    )
+		formatString: "0.00%;-0.00%;0.00%"
+		displayFolder: Governed Measures
+		lineageTag: ba2958cb-ee17-5eb1-a213-98de8011ab27
+
+	measure 'Annualized Volatility' =
+		    CALCULATE (
+		        MAX ( fact_performance_metrics[metric_value] ),
+		        KEEPFILTERS ( fact_performance_metrics[metric_name] = "ANNUALIZED_VOLATILITY" )
+		    )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 497b1492-810c-5577-915b-56adf54805d2
+
+	measure 'Downside Deviation' =
+		    CALCULATE (
+		        MAX ( fact_performance_metrics[metric_value] ),
+		        KEEPFILTERS ( fact_performance_metrics[metric_name] = "DOWNSIDE_DEVIATION" )
+		    )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: d0d7db38-aed6-58a7-97ee-49d424741bb2
+
+	measure 'Rolling Volatility 63D' =
+		    CALCULATE (
+		        MAX ( fact_rolling_risk[metric_value] ),
+		        KEEPFILTERS ( fact_rolling_risk[metric_name] = "ANNUALIZED_VOLATILITY" ),
+		        KEEPFILTERS ( fact_rolling_risk[window_days] = 63 )
+		    )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 685228db-0175-5caa-9eb9-810bf1a8835d
+
+	measure 'Rolling Volatility 252D' =
+		    CALCULATE (
+		        MAX ( fact_rolling_risk[metric_value] ),
+		        KEEPFILTERS ( fact_rolling_risk[metric_name] = "ANNUALIZED_VOLATILITY" ),
+		        KEEPFILTERS ( fact_rolling_risk[window_days] = 252 )
+		    )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 662fb83b-f230-5735-8359-76bf7d1e7c3b
+
+	measure 'Sharpe Ratio' =
+		    CALCULATE (
+		        MAX ( fact_performance_metrics[metric_value] ),
+		        KEEPFILTERS ( fact_performance_metrics[metric_name] = "SHARPE_RATIO" )
+		    )
+		formatString: "0.00"
+		displayFolder: Governed Measures
+		lineageTag: f9eef3e5-2459-5727-8052-a9c8b127c618
+
+	measure 'Sortino Ratio' =
+		    CALCULATE (
+		        MAX ( fact_performance_metrics[metric_value] ),
+		        KEEPFILTERS ( fact_performance_metrics[metric_name] = "SORTINO_RATIO" )
+		    )
+		formatString: "0.00"
+		displayFolder: Governed Measures
+		lineageTag: bba36293-c4f3-52be-b350-8f2afe6071a5
+
+	measure 'Tracking Error' =
+		    CALCULATE (
+		        MAX ( fact_performance_metrics[metric_value] ),
+		        KEEPFILTERS ( fact_performance_metrics[metric_name] = "TRACKING_ERROR" )
+		    )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: b1c233b5-8525-5357-a51a-ef637df2069c
+
+	measure 'Information Ratio' =
+		    CALCULATE (
+		        MAX ( fact_performance_metrics[metric_value] ),
+		        KEEPFILTERS ( fact_performance_metrics[metric_name] = "INFORMATION_RATIO" )
+		    )
+		formatString: "0.00"
+		displayFolder: Governed Measures
+		lineageTag: 995a69b5-1921-5569-bbe3-9284caeafe2d
+
+	measure 'Total Return' =
+		    CALCULATE (
+		        MAX ( fact_performance_metrics[metric_value] ),
+		        KEEPFILTERS ( fact_performance_metrics[metric_name] = "TOTAL_RETURN" )
+		    )
+		formatString: "0.0%"
+		displayFolder: Governed Measures
+		lineageTag: be2f6606-748e-534d-93d5-f0956024eba5
+
+	measure 'Annualized Active Return' =
+		    CALCULATE (
+		        MAX ( fact_performance_metrics[metric_value] ),
+		        KEEPFILTERS ( fact_performance_metrics[metric_name] = "ANNUALIZED_ACTIVE_RETURN" )
+		    )
+		formatString: "+0.00%;-0.00%;0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 81b0c495-d4d2-5f29-9a22-f6553e12c76b
+
+	measure 'Maximum Drawdown' =
+		    MIN ( fact_drawdowns[drawdown] )
+		formatString: "0.00%;-0.00%;0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 51057b81-d6e6-5718-8f89-515698e5bced
+
+	measure 'Monthly Portfolio Return' =
+		    MAX ( fact_monthly_returns[portfolio_return] )
+		formatString: "0.00%;-0.00%;0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 4d380048-bcfd-5964-8a7d-a5600e9aec9a
+
+	measure 'Monthly Benchmark Return' =
+		    MAX ( fact_monthly_returns[benchmark_return] )
+		formatString: "0.00%;-0.00%;0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 3a12a235-5878-5de9-a0c2-e8b6afb1ad1f
+
+	measure 'Cumulative Portfolio Growth' =
+		    VAR CurrentDate = MAX ( dim_dates[calendar_date] )
+		    RETURN
+		        PRODUCTX (
+		            FILTER ( ALLSELECTED ( dim_dates[calendar_date] ), dim_dates[calendar_date] <= CurrentDate ),
+		            1 + CALCULATE ( MAX ( fact_daily_returns[portfolio_return] ) )
+		        ) - 1
+		formatString: "0.0%"
+		displayFolder: Governed Measures
+		lineageTag: e08f00da-0ce9-5350-a5c3-7ea82bb700f1
+
+	measure 'Cumulative Benchmark Growth' =
+		    VAR CurrentDate = MAX ( dim_dates[calendar_date] )
+		    RETURN
+		        PRODUCTX (
+		            FILTER ( ALLSELECTED ( dim_dates[calendar_date] ), dim_dates[calendar_date] <= CurrentDate ),
+		            1 + CALCULATE ( MAX ( fact_daily_returns[benchmark_return] ) )
+		        ) - 1
+		formatString: "0.0%"
+		displayFolder: Governed Measures
+		lineageTag: 496dd1b0-0a5e-56ff-aa08-873b5d704361
+
+	measure 'Latest VaR Loss' =
+		    VAR LatestDate = MAX ( fact_var_backtests[forecast_date] )
+		    RETURN CALCULATE ( MAX ( fact_var_backtests[var_loss] ), fact_var_backtests[forecast_date] = LatestDate )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 632bf96a-15f3-554c-a045-7d92121ff7c0
+
+	measure 'Latest Expected Shortfall Loss' =
+		    VAR LatestDate = MAX ( fact_var_backtests[forecast_date] )
+		    RETURN CALCULATE ( MAX ( fact_var_backtests[expected_shortfall_loss] ), fact_var_backtests[forecast_date] = LatestDate )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 27046dcc-d93e-5615-8166-55128fd13ee9
+
+	measure 'Daily Realized Loss' =
+		    MAX ( fact_var_backtests[realized_loss] )
+		formatString: "0.00%;-0.00%;0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 23f9f33d-44d9-5bad-b4cc-ad3e95d812f6
+
+	measure 'Daily VaR Loss' =
+		    MAX ( fact_var_backtests[var_loss] )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 5388e238-0245-53c7-ab98-24e171e52086
+
+	measure 'Breach Loss Marker' =
+		    IF (
+		        SELECTEDVALUE ( fact_var_backtests[breach_flag], FALSE () ),
+		        [Daily Realized Loss],
+		        BLANK ()
+		    )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 26dbc387-d48b-5103-bf1e-c8f024fa9d58
+
+	measure 'Observed VaR Breach Rate' =
+		    MAX ( fact_var_backtest_summary[observed_breach_rate] )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 47e93f09-d330-52b2-a541-33f511fc2fec
+
+	measure 'Kupiec P Value' =
+		    MAX ( fact_var_backtest_summary[kupiec_p_value] )
+		formatString: "0.000"
+		displayFolder: Governed Measures
+		lineageTag: c8d48f1e-c7be-5b08-a1ee-74a17c137748
+
+	measure 'Recovery Date Tooltip' =
+		    VAR RecoveryDate =
+		        SELECTEDVALUE ( fact_drawdowns[recovery_date] )
+		    RETURN
+		        IF (
+		            ISBLANK ( RecoveryDate ),
+		            "Not recovered by analysis date",
+		            FORMAT ( RecoveryDate, "yyyy-mm-dd" )
+		        )
+		displayFolder: Governed Measures
+		lineageTag: 68f90558-21aa-5cc5-9c15-3039dd220b16
+
+	measure 'VaR Coverage Interpretation' =
+		    VAR CoverageStatus =
+		        SELECTEDVALUE ( fact_var_backtest_summary[coverage_status], "MULTIPLE_RESULTS" )
+		    RETURN
+		        SWITCH (
+		            CoverageStatus,
+		            "NOT_REJECTED_5_PERCENT",
+		                "Not rejected (5%) | coverage only; not model approval",
+		            "REJECTED_5_PERCENT",
+		                "Rejected (5%) | coverage only; not model approval",
+		            "Multiple results | coverage only; not model approval"
+		        )
+		displayFolder: Governed Measures
+		lineageTag: 2adc0f19-50d1-5546-a2be-2a065cf21e18
+
+	measure 'Allocation Weight' =
+		    SUM ( fact_allocations[weight] )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: c781ee0b-1e51-59e7-99f6-03ac248480d7
+
+	measure 'Current Modeled Weight' =
+		    IF (
+		        NOT ISBLANK ( [Allocation Weight] ),
+		        SUM ( fact_rebalance_trades[current_weight] )
+		    )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 95d8785b-cd5a-54e3-94fa-3adee03b91d1
+
+	measure 'Target Rebalance Weight' =
+		    IF (
+		        NOT ISBLANK ( [Allocation Weight] ),
+		        SUM ( fact_rebalance_trades[target_weight] )
+		    )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: a87fc158-46d3-5911-b4f9-304496072b3d
+
+	measure 'Target Allocation Weight' =
+		    [Allocation Weight]
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 4c4462c4-e353-5e05-ad3f-280528ae05d2
+
+	measure 'Allocation Drift' =
+		    [Current Modeled Weight] - [Target Rebalance Weight]
+		formatString: "+0.00%;-0.00%;0.00%"
+		displayFolder: Governed Measures
+		lineageTag: ae2d93c3-01e7-5a8a-abab-3de69fc2baa0
+
+	measure 'Lower Allocation Band' =
+		    MAX ( fact_rebalance_trades[lower_band] )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 4a214f67-3a4c-56c8-bb4f-800faf80ff87
+
+	measure 'Upper Allocation Band' =
+		    MAX ( fact_rebalance_trades[upper_band] )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: ef6f923b-8ff4-53b5-9f1b-d854df61c351
+
+	measure 'Comparison Sleeve Weight' =
+		    VAR ComparisonPortfolio =
+		        SELECTEDVALUE ( dim_portfolio_comparison[portfolio_id] )
+		    RETURN
+		        CALCULATE (
+		            [Allocation Weight],
+		            REMOVEFILTERS ( dim_portfolios ),
+		            TREATAS ( { ComparisonPortfolio }, dim_portfolios[portfolio_id] )
+		        )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 8c440039-827a-5794-91b7-e708065e579c
+
+	measure 'Allocation Snapshot Lineage' =
+		    VAR SnapshotType =
+		        SELECTEDVALUE ( fact_rebalance_runs[snapshot_type], "MULTIPLE_SNAPSHOTS" )
+		    VAR AsOfDate =
+		        SELECTEDVALUE ( fact_rebalance_runs[as_of_date] )
+		    VAR Currency =
+		        SELECTEDVALUE ( fact_rebalance_runs[reporting_currency], "MULTI_CURRENCY" )
+		    RETURN
+		        SWITCH (
+		            SnapshotType,
+		            "HYPOTHETICAL_NO_TRADE_DRIFT", "Modeled current",
+		            SnapshotType
+		        )
+		            & " | " & Currency & " | "
+		            & IF ( ISBLANK ( AsOfDate ), "n/a", FORMAT ( AsOfDate, "yyyy-mm-dd" ) )
+		displayFolder: Governed Measures
+		lineageTag: 77bc971d-dd37-5030-8497-f216aeaec9e5
+
+	measure 'Selected Proxy Name' =
+		    SELECTEDVALUE ( dim_assets[asset_name], "Multiple proxies" )
+		displayFolder: Governed Measures
+		lineageTag: c2c9ce20-f8a8-5da0-b30d-eeb5b13de8aa
+
+	measure 'Selected Asset Class' =
+		    SELECTEDVALUE ( dim_asset_classes[name], "Multiple sleeves" )
+		displayFolder: Governed Measures
+		lineageTag: 9a148ec4-0f22-5af4-a7b9-bbd82e41fa25
+
+	measure 'Selected Trading Currency' =
+		    SELECTEDVALUE ( dim_assets[trading_currency], "Multiple currencies" )
+		displayFolder: Governed Measures
+		lineageTag: a00f8a11-a491-59b9-92a5-14b125d8f6cb
+
+	measure 'Allocation Construction Method' =
+		    IF (
+		        NOT ISBLANK ( [Allocation Weight] ),
+		        SELECTEDVALUE ( dim_portfolios[construction_method], "Multiple methods" )
+		    )
+		displayFolder: Governed Measures
+		lineageTag: 7f4109a7-6064-5f9d-923a-5b404fb0d700
+
+	measure 'Allocation Effective Date' =
+		    VAR EffectiveDate =
+		        SELECTEDVALUE ( fact_allocations[effective_date] )
+		    RETURN
+		        IF (
+		            NOT ISBLANK ( [Allocation Weight] ),
+		            IF ( ISBLANK ( EffectiveDate ), "n/a", FORMAT ( EffectiveDate, "yyyy-mm-dd" ) )
+		        )
+		displayFolder: Governed Measures
+		lineageTag: 497a43f3-9a2b-5599-ba6e-d2bc80071634
+
+	measure 'Allocation Currency' =
+		    IF (
+		        NOT ISBLANK ( [Allocation Weight] ),
+		        SELECTEDVALUE ( fact_allocations[base_currency], "Multiple currencies" )
+		    )
+		displayFolder: Governed Measures
+		lineageTag: 6f72b033-5bf1-5568-97b8-574ef4e020c7
+
+	measure 'Allocation Methodology' =
+		    IF (
+		        NOT ISBLANK ( [Allocation Weight] ),
+		        SELECTEDVALUE ( fact_allocations[methodology_version], "Multiple methodologies" )
+		    )
+		displayFolder: Governed Measures
+		lineageTag: f233b5fd-ebc2-5158-8289-2d1da14c7c3e
+
+	measure 'Risk Contribution Weight' =
+		    MAX ( fact_risk_contributions[weight] )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: f490faf0-73e4-52ce-bd17-312e5e01d9b7
+
+	measure 'Percent Risk Contribution' =
+		    MAX ( fact_risk_contributions[pct_contribution] )
+		formatString: "0.00%;-0.00%;0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 296ed053-e846-5494-ac77-dfbae3011a71
+
+	measure 'Portfolio Volatility Estimate' =
+		    MAX ( fact_risk_contributions[portfolio_volatility] )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 379cefcf-f4d5-5539-9fb8-47731fd61c3b
+
+	measure 'Component Volatility Contribution' =
+		    SUM ( fact_risk_contributions[component_contribution] )
+		formatString: "0.00%;-0.00%;0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 71eccf07-85a6-5a0d-8d28-a11609f2d832
+
+	measure 'Largest Risk Contribution' =
+		    MAXX (
+		        ALLSELECTED ( dim_assets[ticker] ),
+		        CALCULATE ( [Percent Risk Contribution] )
+		    )
+		formatString: "0.00%;-0.00%;0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 020cefe0-d804-5483-bbde-9a9e08e58a3e
+
+	measure 'Largest Risk Contributor' =
+		    VAR TopContributor =
+		        TOPN (
+		            1,
+		            ALLSELECTED ( dim_assets[ticker] ),
+		            [Percent Risk Contribution],
+		            DESC,
+		            dim_assets[ticker],
+		            ASC
+		        )
+		    RETURN
+		        CONCATENATEX (
+		            TopContributor,
+		            dim_assets[ticker] & " | " & FORMAT ( [Percent Risk Contribution], "0.00%" )
+		        )
+		displayFolder: Governed Measures
+		lineageTag: d015abb4-5adb-5a41-b31e-c2694d00ab0c
+
+	measure 'Risk Contribution Inputs' =
+		    VAR Lookback =
+		        SELECTEDVALUE ( fact_risk_contributions[lookback_observations] )
+		    VAR Observations =
+		        SELECTEDVALUE ( fact_risk_contributions[observation_count] )
+		    VAR Shrinkage =
+		        SELECTEDVALUE ( fact_risk_contributions[diagonal_shrinkage] )
+		    VAR Annualization =
+		        SELECTEDVALUE ( fact_risk_contributions[annualization_factor] )
+		    VAR SampleMode =
+		        SELECTEDVALUE ( fact_risk_contributions[sample_mode], "Multiple samples" )
+		    VAR ResultType =
+		        SELECTEDVALUE ( fact_risk_contributions[result_type], "Multiple result types" )
+		    RETURN
+		        "Window "
+		            & FORMAT ( Lookback, "0" )
+		            & " | observations "
+		            & FORMAT ( Observations, "0" )
+		            & " | shrinkage "
+		            & FORMAT ( Shrinkage, "0%" )
+		            & " | annualization "
+		            & FORMAT ( Annualization, "0" )
+		            & " | "
+		            & SampleMode
+		            & " | "
+		            & ResultType
+		displayFolder: Governed Measures
+		lineageTag: ea7f32b3-ec86-5f9d-8d61-1c2ab62f6fb3
+
+	measure 'Stress Portfolio Impact' =
+		    MAX ( fact_stress_tests[portfolio_impact] )
+		formatString: "0.00%;-0.00%;0.00%"
+		displayFolder: Governed Measures
+		lineageTag: f2f018bd-ab72-5318-8333-c564a718c349
+
+	measure 'Comparison Stress Portfolio Impact' =
+		    CALCULATE (
+		        [Stress Portfolio Impact],
+		        REMOVEFILTERS ( dim_portfolios ),
+		        TREATAS (
+		            VALUES ( dim_portfolio_comparison[portfolio_id] ),
+		            fact_stress_tests[portfolio_id]
+		        )
+		    )
+		formatString: "0.00%;-0.00%;0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 4ef086ef-f0fd-57be-aac9-8d7b3bd576b8
+
+	measure 'Stress Scenario Interpretation' =
+		    VAR ScenarioType =
+		        SELECTEDVALUE ( dim_scenarios[scenario_type], "MULTIPLE" )
+		    VAR HistoricalStart =
+		        SELECTEDVALUE ( dim_scenarios[historical_start_date] )
+		    VAR HistoricalEnd =
+		        SELECTEDVALUE ( dim_scenarios[historical_end_date] )
+		    RETURN
+		        SWITCH (
+		            ScenarioType,
+		            "HYPOTHETICAL",
+		                "Illustrative shock assumptions | not a forecast",
+		            "HISTORICAL",
+		                IF (
+		                    NOT ISBLANK ( HistoricalStart ) && NOT ISBLANK ( HistoricalEnd ),
+		                    "Observed window | "
+		                        & FORMAT ( HistoricalStart, "yyyy-mm-dd" )
+		                        & " to "
+		                        & FORMAT ( HistoricalEnd, "yyyy-mm-dd" ),
+		                    "Observed historical windows | hover a scenario for dates"
+		                ),
+		            "Mixed historical and illustrative scenarios"
+		        )
+		displayFolder: Governed Measures
+		lineageTag: 99efc20d-7e7c-5201-8c63-24587fd99265
+
+	measure 'Stress Result Lineage' =
+		    SELECTEDVALUE ( fact_stress_tests[result_type], "Multiple result types" )
+		        & " | "
+		        & SELECTEDVALUE ( fact_stress_tests[reporting_currency], "Multiple currencies" )
+		        & " | "
+		        & SELECTEDVALUE ( fact_stress_tests[calculation_method], "Multiple methods" )
+		displayFolder: Governed Measures
+		lineageTag: 90dcabf2-d41c-5625-ba16-a06c883f2ff4
+
+	measure 'Stress Impact Display' =
+		    VAR Impact =
+		        [Comparison Stress Portfolio Impact]
+		    RETURN
+		        IF (
+		            ISBLANK ( Impact ),
+		            BLANK (),
+		            SWITCH (
+		                TRUE (),
+		                Impact < 0, UNICHAR ( 9660 ) & " " & FORMAT ( Impact, "-0.00%" ),
+		                Impact > 0, UNICHAR ( 9650 ) & " " & FORMAT ( Impact, "+0.00%" ),
+		                UNICHAR ( 8226 ) & " 0.00%"
+		            )
+		        )
+		displayFolder: Governed Measures
+		lineageTag: beb843e4-cfb0-5e11-bed9-09223e4c1d48
+
+	measure 'Stress Contribution' =
+		    SUM ( fact_stress_tests[contribution] )
+		formatString: "0.00%;-0.00%;0.00%"
+		displayFolder: Governed Measures
+		lineageTag: e2807735-9905-5d5d-b706-a861088e243c
+
+	measure 'Rebalance Turnover' =
+		    MAX ( fact_rebalance_runs[turnover] )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 34fb93c9-b33a-56fe-91e0-8bcff9710bcb
+
+	measure 'Rebalance Estimated Cost' =
+		    MAX ( fact_rebalance_runs[estimated_cost] )
+		formatString: "0.0000%"
+		displayFolder: Governed Measures
+		lineageTag: 98c73cb1-43e0-559c-8880-7f32d98da562
+
+	measure 'Rebalance Estimated Cost Bps' =
+		    [Rebalance Estimated Cost] * 10000
+		formatString: "0.00 ""bps"""
+		displayFolder: Governed Measures
+		lineageTag: f46d9f39-7cd7-5e49-aac7-da6286c2aefe
+
+	measure 'Rebalance Status' =
+		    SELECTEDVALUE ( fact_rebalance_runs[status], "MULTIPLE_STATUSES" )
+		displayFolder: Governed Measures
+		lineageTag: c6642d1f-d8db-5160-a872-bc270f5d1e35
+
+	measure 'Pre-Trade Volatility' =
+		    MAX ( fact_rebalance_runs[pre_trade_volatility] )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: dd59d920-189d-52d0-94e5-56de55402285
+
+	measure 'Post-Trade Volatility' =
+		    MAX ( fact_rebalance_runs[post_trade_volatility] )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 88915cab-b76f-552e-b6b4-75db69ec8bd4
+
+	measure 'Breached Sleeves' =
+		    MAX ( fact_rebalance_runs[breach_count] )
+		formatString: "0"
+		displayFolder: Governed Measures
+		lineageTag: 99100b32-76d3-5974-8ccb-705937fba043
+
+	measure 'Proposed Trade Weight' =
+		    SUM ( fact_rebalance_trades[trade_weight] )
+		formatString: "+0.00%;-0.00%;0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 86ae2b78-da45-5baf-bd17-b0529518783e
+
+	measure 'Rebalance Action' =
+		    IF (
+		        ISINSCOPE ( dim_assets[ticker] ),
+		        SELECTEDVALUE ( fact_rebalance_trades[action], "MULTIPLE_ACTIONS" )
+		    )
+		displayFolder: Governed Measures
+		lineageTag: f3aa94ea-0464-5213-8b0d-6ecff9c0945b
+
+	measure 'Trade Cost Bps' =
+		    IF (
+		        ISINSCOPE ( dim_assets[ticker] ),
+		        MAX ( fact_rebalance_trades[cost_bps] )
+		    )
+		formatString: "0.00 ""bps"""
+		displayFolder: Governed Measures
+		lineageTag: fa741afa-31f9-5384-a08f-72c920eeecff
+
+	measure 'Trade Estimated Cost' =
+		    SUM ( fact_rebalance_trades[estimated_cost] )
+		formatString: "0.0000%"
+		displayFolder: Governed Measures
+		lineageTag: bb11259f-b116-5644-a48b-0b270f097929
+
+	measure 'Rebalance Breach Status' =
+		    IF (
+		        ISINSCOPE ( dim_assets[ticker] ),
+		        IF (
+		            SELECTEDVALUE ( fact_rebalance_trades[breach_flag], FALSE () ),
+		            "BREACH",
+		            "Within band"
+		        )
+		    )
+		displayFolder: Governed Measures
+		lineageTag: 391b7790-d385-5cf9-a724-5059442c1874
+
+	measure 'Comparison Annualized Return' =
+		    VAR ComparisonPortfolio =
+		        SELECTEDVALUE ( dim_portfolio_comparison[portfolio_id] )
+		    RETURN
+		        CALCULATE (
+		            [Annualized Return],
+		            REMOVEFILTERS ( dim_portfolios ),
+		            TREATAS ( { ComparisonPortfolio }, dim_portfolios[portfolio_id] )
+		        )
+		formatString: "0.00%;-0.00%;0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 074d8cbb-f15f-55d5-9368-aad6be4dec35
+
+	measure 'Comparison Annualized Volatility' =
+		    VAR ComparisonPortfolio =
+		        SELECTEDVALUE ( dim_portfolio_comparison[portfolio_id] )
+		    RETURN
+		        CALCULATE (
+		            [Annualized Volatility],
+		            REMOVEFILTERS ( dim_portfolios ),
+		            TREATAS ( { ComparisonPortfolio }, dim_portfolios[portfolio_id] )
+		        )
+		formatString: "0.00%"
+		displayFolder: Governed Measures
+		lineageTag: 4834cb22-cab2-544b-b495-8e844a8bbc05
+
+	measure 'Rebalance Recommendation' =
+		    SELECTEDVALUE ( fact_rebalance_runs[recommendation], "MULTIPLE_RESULTS" )
+		displayFolder: Governed Measures
+		lineageTag: 4fe3ee12-3443-5918-8541-59569e85b33d
+
+	measure 'VaR Coverage Status' =
+		    SELECTEDVALUE ( fact_var_backtest_summary[coverage_status], "MULTIPLE_RESULTS" )
+		displayFolder: Governed Measures
+		lineageTag: 20e55299-6b22-5598-b182-73b903c110ec
+
+	measure 'Result Lineage' =
+		    VAR ResultType =
+		        SELECTEDVALUE ( fact_performance_metrics[result_type], "MIXED_RESULTS" )
+		    VAR ResultLabel =
+		        SWITCH (
+		            ResultType,
+		            "HYPOTHETICAL_STATIC_BACKCAST", "Hypothetical static",
+		            "IN_SAMPLE_OPTIMIZED_BACKCAST", "In-sample optimized",
+		                "HYPOTHETICAL_RULE_BACKCAST", "Rule-based hypothetical",
+		            ResultType
+		        )
+		    VAR Currency =
+		        SELECTEDVALUE ( fact_performance_metrics[reporting_currency], "MULTI_CURRENCY" )
+		    VAR Annualization =
+		        SELECTEDVALUE ( fact_performance_metrics[annualization_factor] )
+		    RETURN
+		        ResultLabel & " | " & Currency & " | "
+		            & IF ( ISBLANK ( Annualization ), "n/a", FORMAT ( Annualization, "0" ) )
+		                & "d | "
+		                & SELECTEDVALUE (
+		                    fact_performance_metrics[source_return_methodology_version],
+		                    "multiple source methods"
+		                )
+		displayFolder: Governed Measures
+		lineageTag: d30b8222-b3ac-5206-84f2-5d1d875daaf7

@@ -13,6 +13,7 @@ from institutional_portfolio.data_ingestion.pipeline import ASSET_UNIVERSE, METH
 from institutional_portfolio.database import build_database
 from institutional_portfolio.portfolio_construction.loader import load_portfolio_specs
 from institutional_portfolio.rebalancing import generate_rebalance_recommendations
+from institutional_portfolio.rebalancing.pipeline import _select_drift_window
 
 
 def _rebalance_database(tmp_path: Path) -> tuple[Path, pd.Timestamp]:
@@ -65,13 +66,32 @@ def _rebalance_database(tmp_path: Path) -> tuple[Path, pd.Timestamp]:
     return path, dates[-1]
 
 
+@pytest.mark.parametrize(("observations", "expected_count"), [(10, 10), (252, 252), (253, 252)])
+def test_drift_window_records_the_correct_assumed_reset(
+    observations: int, expected_count: int
+) -> None:
+    dates = pd.bdate_range("2024-01-02", periods=observations)
+    frame = pd.DataFrame({"XIC": np.zeros(observations)}, index=dates)
+    effective_date = (dates[0] - pd.offsets.BDay(1)).date()
+
+    selected = _select_drift_window(frame, effective_date)
+
+    assert selected is not None
+    drift_returns, assumed_reset_date = selected
+    assert len(drift_returns) == expected_count
+    assert drift_returns.index[0] == dates[-expected_count]
+    assert assumed_reset_date == (dates[0].date() if observations > 252 else effective_date)
+
+
 def test_pipeline_is_complete_reconciled_and_idempotent(tmp_path: Path) -> None:
     path, as_of = _rebalance_database(tmp_path)
+    dates = pd.bdate_range("2024-01-02", periods=504)
     first = generate_rebalance_recommendations(path, as_of.date())
     second = generate_rebalance_recommendations(path, as_of.date())
     assert first.rule_rows_inserted == 40
-    assert first.run_rows_inserted == 5
-    assert first.trade_rows_inserted == 40
+    assert first.portfolios_processed == 2
+    assert first.run_rows_inserted == 2
+    assert first.trade_rows_inserted == 16
     assert first.rebalance_recommendations > 0
     assert second.rule_rows_inserted == 0
     assert second.run_rows_inserted == 0
@@ -85,8 +105,26 @@ def test_pipeline_is_complete_reconciled_and_idempotent(tmp_path: Path) -> None:
             "SELECT COUNT(*), SUM(CASE WHEN breach_flag THEN 1 ELSE 0 END), "
             "SUM(estimated_cost) FROM vw_rebalance_trades"
         ).fetchone()
+        invalid_effective_dates = connection.execute(
+            "SELECT COUNT(*) FROM rebalance_runs "
+            "WHERE drift_return_start_date <= assumed_reset_date "
+            "OR assumed_reset_date < weight_as_of_date"
+        ).fetchone()
+        lineage = connection.execute(
+            "SELECT DISTINCT assumed_reset_date, drift_return_start_date, "
+            "drift_observation_count, drift_method FROM rebalance_runs"
+        ).fetchall()
     assert quality == (0,)
-    assert rows is not None and rows[0] == 40 and rows[1] > 0 and rows[2] > 0
+    assert rows is not None and rows[0] == 16 and rows[1] > 0 and rows[2] > 0
+    assert invalid_effective_dates == (0,)
+    assert lineage == [
+        (
+            dates[-253].date(),
+            dates[-252].date(),
+            252,
+            "BUY_AND_HOLD_TARGET_WEIGHTS_TRAILING_252_INTERVALS_ASSUMED_RESET",
+        )
+    ]
 
 
 def test_trade_revision_conflict_rolls_back(tmp_path: Path) -> None:
@@ -103,3 +141,18 @@ def test_trade_revision_conflict_rolls_back(tmp_path: Path) -> None:
     with duckdb.connect(str(path)) as connection:
         after = connection.execute("SELECT COUNT(*) FROM rebalance_trades").fetchone()
     assert before == after
+
+
+def test_quality_view_rejects_incorrect_assumed_reset_lineage(tmp_path: Path) -> None:
+    path, as_of = _rebalance_database(tmp_path)
+    generate_rebalance_recommendations(path, as_of.date())
+    with duckdb.connect(str(path)) as connection:
+        connection.execute(
+            "UPDATE rebalance_runs SET assumed_reset_date = weight_as_of_date "
+            "WHERE portfolio_id = 'BENCHMARK_60_40_V1'"
+        )
+        errors = connection.execute(
+            "SELECT COUNT(*) FROM vw_data_quality_checks "
+            "WHERE check_name = 'INVALID_REBALANCE_EFFECTIVE_DATE'"
+        ).fetchone()
+    assert errors == (1,)

@@ -1,14 +1,14 @@
 table dim_sample_modes
-	lineageTag: c64bcdc1-0571-41a7-8fc5-09e056a3ae82
+	lineageTag: 95cbf958-99a0-586b-95f5-fa342dd8d375
 
 	column sample_mode
 		dataType: string
 		isKey
-		lineageTag: 8334336f-545d-431d-bbd7-6f91380077d6
+		lineageTag: 5379874a-ad6c-543a-ab8a-e9a5de6f42f4
 		summarizeBy: none
 		sourceColumn: sample_mode
 
 	partition dim_sample_modes = m
 		mode: import
-		source = #table(type table [sample_mode = text], {{"CORE"}, {"ALL_OBSERVED"}})
-
+		source =
+			#table(type table [sample_mode = text], {{"CORE"}, {"ALL_OBSERVED"}})

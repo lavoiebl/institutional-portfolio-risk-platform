@@ -1,41 +1,44 @@
 table dim_scenarios
-	lineageTag: b8ec5276-25e5-4c99-85f6-cff3b8993271
+
+	lineageTag: 40ee6377-0b48-5331-825c-9afa0e22d5c6
+
+
 
 	column scenario_id
 		dataType: string
 		isKey
-		lineageTag: f90ceefd-2108-4aca-bdbc-f03f227643cf
+		lineageTag: 08fe0eff-8a09-5628-a9dc-5789007dce97
 		summarizeBy: none
 		sourceColumn: scenario_id
 
 	column scenario_name
 		dataType: string
-		lineageTag: f9e2474b-9917-4e7d-9b56-e021e37753eb
+		lineageTag: e444fb54-260a-5c8e-a41f-0239cebe312a
 		summarizeBy: none
 		sourceColumn: scenario_name
 
 	column scenario_type
 		dataType: string
-		lineageTag: 725dbba8-9d15-409f-a16a-8f81038e9309
+		lineageTag: b227b77d-6e41-5ca9-9f14-4b80b681188e
 		summarizeBy: none
 		sourceColumn: scenario_type
 
 	column version
 		dataType: string
-		lineageTag: 7ba0e518-b482-48ba-870e-9eaacd7e08e4
+		lineageTag: 88fcb6b6-fb9d-50db-93ab-33270e32b6b2
 		summarizeBy: none
 		sourceColumn: version
 
 	column description
 		dataType: string
-		lineageTag: a823f31f-8433-4100-9ecc-cb10fd559ba2
+		lineageTag: 1fb33c14-3794-570e-b17e-9f17d3373b4e
 		summarizeBy: none
 		sourceColumn: description
 
 	column historical_start_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
-		lineageTag: baa5ef13-0151-4a83-b3bb-6903b183acc5
+		lineageTag: d4e41e66-b002-53f0-a110-11eb5a0c9ef8
 		summarizeBy: none
 		sourceColumn: historical_start_date
 
@@ -44,7 +47,7 @@ table dim_scenarios
 	column historical_end_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
-		lineageTag: c9c73edc-7db1-481c-bacc-8d0bdb61b7cd
+		lineageTag: 6cf9bdc8-84b7-5a83-bec7-aa36f6005fc4
 		summarizeBy: none
 		sourceColumn: historical_end_date
 
@@ -52,29 +55,30 @@ table dim_scenarios
 
 	column reporting_currency
 		dataType: string
-		lineageTag: 9eedb6b7-a35f-4846-a8ee-ccf2a7ead29c
+		lineageTag: 9a3757bd-af34-5ac1-a101-431ea3f656e9
 		summarizeBy: none
 		sourceColumn: reporting_currency
 
 	column calculation_method
 		dataType: string
-		lineageTag: fa54bb9e-c2e0-4cfc-b0d4-02b71e8b69cb
+		lineageTag: a2ffbaf2-fc6f-5401-8b1e-437bcb1523bd
 		summarizeBy: none
 		sourceColumn: calculation_method
 
 	column methodology_version
 		dataType: string
-		lineageTag: 7f8020d1-70c4-42a0-a1f1-fcfb8566af3f
+		lineageTag: 20f579e1-6e3e-5b0a-a7a8-354c931a65e7
 		summarizeBy: none
 		sourceColumn: methodology_version
+
+
 
 	partition dim_scenarios = m
 		mode: import
 		source =
-				let
-					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\dim_scenarios.csv")), [Delimiter = ",", Columns = 10, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
-					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"scenario_id", type text}, {"scenario_name", type text}, {"scenario_type", type text}, {"version", type text}, {"description", type text}, {"historical_start_date", type date}, {"historical_end_date", type date}, {"reporting_currency", type text}, {"calculation_method", type text}, {"methodology_version", type text}}, "en-CA")
-				in
-					TypedColumns
-
+			let
+				Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\dim_scenarios.csv")), [Delimiter = ",", Columns = 10, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"scenario_id", type text}, {"scenario_name", type text}, {"scenario_type", type text}, {"version", type text}, {"description", type text}, {"historical_start_date", type date}, {"historical_end_date", type date}, {"reporting_currency", type text}, {"calculation_method", type text}, {"methodology_version", type text}}, "en-CA")
+			in
+				TypedColumns

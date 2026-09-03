@@ -1,5 +1,4 @@
 expression ExportFolder = "<PROJECT_ROOT>\data\powerbi_exports" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
-	lineageTag: 0137d5ab-6f79-4492-80e9-a4acccf9ee49
+	lineageTag: 677a2ec8-b4b6-596b-a11a-a15fb5d8b069
 
 	annotation PBI_ResultType = Text
-

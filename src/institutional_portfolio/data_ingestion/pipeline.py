@@ -21,8 +21,12 @@ from institutional_portfolio.data_ingestion.provider import MarketDataProvider
 from institutional_portfolio.data_ingestion.rates import TBILL_SERIES_ID, RateDataProvider
 from institutional_portfolio.database import build_database
 
-METHODOLOGY_VERSION = "total_return_cad_v1"
+METHODOLOGY_VERSION = "total_return_cad_canadian_calendar_v2"
 USD_CAD_SYMBOL = "CAD=X"
+VALUATION_CALENDAR_ID = "XIC_OBSERVED_CANADIAN_SESSIONS"
+MAXIMUM_PRICE_AGE_DAYS = 7
+MAXIMUM_FX_AGE_DAYS = 7
+OBSERVED_RETURN_SOURCE = "YAHOO_ADJUSTED_CANADIAN_CALENDAR"
 
 ASSET_UNIVERSE = (
     AssetSpec(
@@ -85,9 +89,10 @@ def validate_market_data(
         raise ValueError(f"{expected_symbol} is missing columns: {sorted(missing)}")
 
     frame = market_data.frame.loc[:, ["price_date", "raw_close", "adjusted_close"]].copy()
-    frame["price_date"] = pd.to_datetime(
-        frame["price_date"], errors="raise", utc=True
-    ).dt.tz_localize(None)
+    # Provider timestamps label a market trading date. Preserve that local date instead of
+    # shifting midnight bars to a UTC instant, which can corrupt calendar-day age calculations.
+    provider_dates = [pd.Timestamp(value).date() for value in frame["price_date"]]
+    frame["price_date"] = pd.to_datetime(provider_dates, errors="raise")
     for column in ("raw_close", "adjusted_close"):
         frame[column] = pd.to_numeric(frame[column], errors="raise")
         if frame[column].isna().any() or (frame[column] <= 0).any():
@@ -101,37 +106,210 @@ def validate_market_data(
     return frame.sort_values("price_date", kind="stable").reset_index(drop=True)
 
 
-def calculate_cad_returns(
+def build_canadian_valuation_calendar(
+    normalized_prices: dict[str, pd.DataFrame],
+) -> pd.Series:
+    """Build and cross-check the governed Canadian valuation calendar.
+
+    XIC is the broad Canadian-market reference. Observed dates from the other
+    Canadian-listed proxies must be a subset of the XIC dates, preventing a
+    missing XIC bar from silently deleting an otherwise observed Canadian session.
+    """
+    if "XIC" not in normalized_prices:
+        raise ValueError("XIC prices are required for the Canadian valuation calendar")
+    reference = pd.DatetimeIndex(
+        pd.to_datetime(normalized_prices["XIC"]["price_date"], errors="raise")
+    ).drop_duplicates().sort_values()
+    if reference.empty:
+        raise ValueError("XIC valuation calendar must be non-empty")
+
+    for asset in ASSET_UNIVERSE:
+        if asset.trading_currency != "CAD" or asset.asset_id == "XIC":
+            continue
+        if asset.asset_id not in normalized_prices:
+            raise ValueError(
+                f"{asset.asset_id} prices are required to validate the Canadian calendar"
+            )
+        observed = pd.DatetimeIndex(
+            pd.to_datetime(normalized_prices[asset.asset_id]["price_date"], errors="raise")
+        ).drop_duplicates()
+        unexpected = observed.difference(reference)
+        if not unexpected.empty:
+            first = unexpected.min().date()
+            raise ValueError(
+                f"XIC reference calendar is missing Canadian session {first} "
+                f"observed for {asset.asset_id}"
+            )
+
+    usd_assets = [asset for asset in ASSET_UNIVERSE if asset.trading_currency == "USD"]
+    if len(usd_assets) > 1:
+        reference_us_asset = usd_assets[0]
+        reference_us_dates = pd.DatetimeIndex(
+            pd.to_datetime(
+                normalized_prices[reference_us_asset.asset_id]["price_date"], errors="raise"
+            )
+        ).drop_duplicates()
+        for asset in usd_assets[1:]:
+            observed_us_dates = pd.DatetimeIndex(
+                pd.to_datetime(normalized_prices[asset.asset_id]["price_date"], errors="raise")
+            ).drop_duplicates()
+            shared_history_start = max(reference_us_dates.min(), observed_us_dates.min())
+            shared_history_end = min(reference_us_dates.max(), observed_us_dates.max())
+            relevant_valuations = reference[
+                (reference >= shared_history_start) & (reference <= shared_history_end)
+            ]
+            reference_open = relevant_valuations.intersection(reference_us_dates)
+            observed_open = relevant_valuations.intersection(observed_us_dates)
+            inconsistent = reference_open.symmetric_difference(observed_open)
+            if not inconsistent.empty:
+                first = inconsistent.min().date()
+                raise ValueError(
+                    f"Inconsistent U.S.-market price coverage on Canadian valuation date "
+                    f"{first}: {reference_us_asset.asset_id} and {asset.asset_id} disagree"
+                )
+    return pd.Series(reference, name="valuation_date")
+
+
+def align_cad_valuations(
     prices: pd.DataFrame,
     trading_currency: str,
+    valuation_dates: pd.Series | pd.DatetimeIndex,
     fx_prices: pd.DataFrame | None = None,
+    *,
+    allow_leading_missing: bool = True,
+    maximum_price_age_days: int = MAXIMUM_PRICE_AGE_DAYS,
+    maximum_fx_age_days: int = MAXIMUM_FX_AGE_DAYS,
 ) -> pd.DataFrame:
-    """Calculate unhedged CAD total returns using backward-only FX alignment."""
-    cad_values = prices.loc[:, ["price_date", "adjusted_close"]].copy()
+    """Causally align adjusted price and FX levels to Canadian valuation dates."""
+    if maximum_price_age_days < 0 or maximum_fx_age_days < 0:
+        raise ValueError("Valuation staleness limits must be non-negative")
+    calendar_index = pd.DatetimeIndex(pd.to_datetime(valuation_dates, errors="raise"))
+    if calendar_index.empty or calendar_index.has_duplicates:
+        raise ValueError("Valuation dates must be non-empty and unique")
+    if not calendar_index.is_monotonic_increasing:
+        raise ValueError("Valuation dates must be sorted")
+
+    source = prices.loc[:, ["price_date", "adjusted_close"]].copy()
+    source["price_date"] = pd.to_datetime(source["price_date"], errors="raise")
+    source["adjusted_close"] = pd.to_numeric(source["adjusted_close"], errors="raise")
+    if source["price_date"].duplicated().any():
+        raise ValueError("Price levels contain duplicate dates")
+    if source["adjusted_close"].isna().any() or (source["adjusted_close"] <= 0).any():
+        raise ValueError("Adjusted price levels must be positive and non-null")
+    source = source.sort_values("price_date", kind="stable").rename(
+        columns={"price_date": "source_price_date", "adjusted_close": "local_adjusted_close"}
+    )
+    calendar = pd.DataFrame({"valuation_date": calendar_index})
+    aligned = pd.merge_asof(
+        calendar,
+        source,
+        left_on="valuation_date",
+        right_on="source_price_date",
+        direction="backward",
+    )
+    leading = aligned["source_price_date"].isna()
+    if leading.any() and not allow_leading_missing:
+        missing = aligned.loc[leading, "valuation_date"].iloc[0]
+        raise ValueError(f"No prior adjusted price available for valuation date {missing.date()}")
+    aligned = aligned.loc[~leading].copy()
+    if aligned.empty:
+        raise ValueError("No causal price levels overlap the valuation calendar")
+    aligned["price_age_days"] = (
+        aligned["valuation_date"] - aligned["source_price_date"]
+    ).dt.days
+    stale_price = aligned["price_age_days"] > maximum_price_age_days
+    if stale_price.any():
+        missing = aligned.loc[stale_price, "valuation_date"].iloc[0]
+        raise ValueError(f"No prior adjusted price within tolerance of {missing.date()}")
+    if trading_currency == "CAD" and (aligned["price_age_days"] != 0).any():
+        missing = aligned.loc[aligned["price_age_days"] != 0, "valuation_date"].iloc[0]
+        raise ValueError(f"Missing Canadian-listed price on valuation date {missing.date()}")
+
     if trading_currency == "USD":
         if fx_prices is None:
             raise ValueError("USD assets require USD/CAD observations")
-        fx = fx_prices.loc[:, ["price_date", "adjusted_close"]].rename(
-            columns={"adjusted_close": "usd_cad"}
+        fx = fx_prices.loc[:, ["price_date", "adjusted_close"]].copy()
+        fx["price_date"] = pd.to_datetime(fx["price_date"], errors="raise")
+        fx["adjusted_close"] = pd.to_numeric(fx["adjusted_close"], errors="raise")
+        if fx["price_date"].duplicated().any():
+            raise ValueError("USD/CAD levels contain duplicate dates")
+        if fx["adjusted_close"].isna().any() or (fx["adjusted_close"] <= 0).any():
+            raise ValueError("USD/CAD levels must be positive and non-null")
+        fx = fx.sort_values("price_date", kind="stable").rename(
+            columns={"price_date": "fx_source_date", "adjusted_close": "usd_cad"}
         )
-        cad_values = pd.merge_asof(
-            cad_values.sort_values("price_date"),
-            fx.sort_values("price_date"),
-            on="price_date",
+        aligned = pd.merge_asof(
+            aligned.sort_values("valuation_date"),
+            fx,
+            left_on="valuation_date",
+            right_on="fx_source_date",
             direction="backward",
-            tolerance=pd.Timedelta(days=7),
         )
-        if cad_values["usd_cad"].isna().any():
-            missing_date = cad_values.loc[cad_values["usd_cad"].isna(), "price_date"].iloc[0]
-            raise ValueError(f"No prior USD/CAD rate within 7 days of {missing_date.date()}")
-        cad_values["cad_value"] = cad_values["adjusted_close"] * cad_values["usd_cad"]
+        if aligned["usd_cad"].isna().any():
+            missing = aligned.loc[aligned["usd_cad"].isna(), "valuation_date"].iloc[0]
+            raise ValueError(f"No prior USD/CAD level for valuation date {missing.date()}")
+        aligned["fx_age_days"] = (
+            aligned["valuation_date"] - aligned["fx_source_date"]
+        ).dt.days
+        stale_fx = aligned["fx_age_days"] > maximum_fx_age_days
+        if stale_fx.any():
+            missing = aligned.loc[stale_fx, "valuation_date"].iloc[0]
+            raise ValueError(f"No prior USD/CAD level within tolerance of {missing.date()}")
+        aligned["cad_adjusted_value"] = (
+            aligned["local_adjusted_close"] * aligned["usd_cad"]
+        )
     elif trading_currency == "CAD":
-        cad_values["cad_value"] = cad_values["adjusted_close"]
+        aligned["fx_source_date"] = pd.NaT
+        aligned["usd_cad"] = float("nan")
+        aligned["fx_age_days"] = pd.array([pd.NA] * len(aligned), dtype="Int64")
+        aligned["cad_adjusted_value"] = aligned["local_adjusted_close"]
     else:
         raise ValueError(f"Unsupported trading currency: {trading_currency}")
 
-    cad_values["daily_return"] = cad_values["cad_value"].pct_change(fill_method=None)
-    return cad_values.loc[cad_values["daily_return"].notna(), ["price_date", "daily_return"]]
+    aligned["trading_currency"] = trading_currency
+    aligned["valuation_calendar"] = VALUATION_CALENDAR_ID
+    columns = [
+        "valuation_date",
+        "source_price_date",
+        "local_adjusted_close",
+        "trading_currency",
+        "price_age_days",
+        "fx_source_date",
+        "usd_cad",
+        "fx_age_days",
+        "cad_adjusted_value",
+        "valuation_calendar",
+    ]
+    return aligned.loc[:, columns].reset_index(drop=True)
+
+
+def calculate_cad_returns(valuations: pd.DataFrame) -> pd.DataFrame:
+    """Calculate CAD returns only after causal level alignment."""
+    required = {"valuation_date", "cad_adjusted_value"}
+    missing = required - set(valuations.columns)
+    if missing:
+        raise ValueError(f"Aligned valuations are missing columns: {sorted(missing)}")
+    aligned = valuations.loc[:, ["valuation_date", "cad_adjusted_value"]].copy()
+    aligned["valuation_date"] = pd.to_datetime(aligned["valuation_date"], errors="raise")
+    aligned["cad_adjusted_value"] = pd.to_numeric(
+        aligned["cad_adjusted_value"], errors="raise"
+    )
+    if aligned.empty or aligned["valuation_date"].duplicated().any():
+        raise ValueError("Aligned valuations must be non-empty and unique")
+    if not aligned["valuation_date"].is_monotonic_increasing:
+        raise ValueError("Aligned valuation dates must be sorted")
+    if aligned["cad_adjusted_value"].isna().any() or (
+        aligned["cad_adjusted_value"] <= 0
+    ).any():
+        raise ValueError("Aligned CAD valuation levels must be positive and non-null")
+
+    aligned["daily_return"] = aligned["cad_adjusted_value"].pct_change(fill_method=None)
+    result = aligned.loc[
+        aligned["daily_return"].notna(), ["valuation_date", "daily_return"]
+    ].rename(columns={"valuation_date": "price_date"})
+    result["return_source"] = OBSERVED_RETURN_SOURCE
+    result["is_model_estimate"] = False
+    return result.reset_index(drop=True)
 
 
 def ingest_market_data(
@@ -162,7 +340,9 @@ def ingest_market_data(
         fx_result = provider.fetch(USD_CAD_SYMBOL, start_date, end_date)
         fx_prices = validate_market_data(fx_result, USD_CAD_SYMBOL, "CAD", start_date, end_date)
 
+    valuation_dates = build_canadian_valuation_calendar(normalized)
     price_rows_inserted = 0
+    valuation_rows_inserted = 0
     return_rows_inserted = 0
     reference_rate_rows_inserted = 0
     rates: pd.DataFrame | None = None
@@ -177,18 +357,27 @@ def ingest_market_data(
             reference_rate_rows_inserted = _load_reference_rates(connection, rates, run_id)
         for asset in ASSET_UNIVERSE:
             prices = normalized[asset.asset_id]
-            returns = calculate_cad_returns(prices, asset.trading_currency, fx_prices)
+            valuations = align_cad_valuations(
+                prices,
+                asset.trading_currency,
+                valuation_dates,
+                fx_prices,
+                allow_leading_missing=True,
+            )
+            returns = calculate_cad_returns(valuations)
             if asset.asset_id == "CBIL" and rates is not None:
-                returns = build_blended_cash_returns(
-                    normalized["XIC"]["price_date"], rates, returns
-                )
+                returns = build_blended_cash_returns(valuation_dates, rates, returns)
             price_rows_inserted += _load_prices(connection, asset, prices, run_id)
+            valuation_rows_inserted += _load_valuations(
+                connection, asset, valuations, run_id
+            )
             return_rows_inserted += _load_returns(connection, asset, returns, run_id)
 
     all_dates = pd.concat([frame["price_date"] for frame in normalized.values()])
     return IngestionSummary(
         source_run_id=run_id,
         price_rows_inserted=price_rows_inserted,
+        valuation_rows_inserted=valuation_rows_inserted,
         return_rows_inserted=return_rows_inserted,
         reference_rate_rows_inserted=reference_rate_rows_inserted,
         assets_loaded=len(ASSET_UNIVERSE),
@@ -266,6 +455,82 @@ def _load_prices(
     return len(rows)
 
 
+def _load_valuations(
+    connection: duckdb.DuckDBPyConnection,
+    asset: AssetSpec,
+    valuations: pd.DataFrame,
+    run_id: str,
+) -> int:
+    existing = {
+        str(row[0]): tuple(row[1:])
+        for row in connection.execute(
+            "SELECT valuation_date, source_price_date, local_adjusted_close, "
+            "trading_currency, price_age_days, fx_source_date, usd_cad, fx_age_days, "
+            "cad_adjusted_value, valuation_calendar FROM asset_valuations "
+            "WHERE asset_id = ? AND methodology_version = ?",
+            [asset.asset_id, METHODOLOGY_VERSION],
+        ).fetchall()
+    }
+    rows: list[tuple[object, ...]] = []
+    for record in valuations.to_dict(orient="records"):
+        valuation_date = pd.Timestamp(record["valuation_date"]).date()
+        source_price_date = pd.Timestamp(record["source_price_date"]).date()
+        fx_source_date = (
+            None
+            if pd.isna(record["fx_source_date"])
+            else pd.Timestamp(record["fx_source_date"]).date()
+        )
+        usd_cad = None if pd.isna(record["usd_cad"]) else float(record["usd_cad"])
+        fx_age_days = (
+            None if pd.isna(record["fx_age_days"]) else int(record["fx_age_days"])
+        )
+        candidate = (
+            source_price_date,
+            float(record["local_adjusted_close"]),
+            asset.trading_currency,
+            int(record["price_age_days"]),
+            fx_source_date,
+            usd_cad,
+            fx_age_days,
+            float(record["cad_adjusted_value"]),
+            str(record["valuation_calendar"]),
+        )
+        stored = existing.get(str(valuation_date))
+        if stored is not None:
+            exact_indexes = (0, 2, 3, 4, 6, 8)
+            exact_matches = all(stored[index] == candidate[index] for index in exact_indexes)
+            numeric_matches = abs(float(stored[1]) - candidate[1]) <= 1e-8
+            numeric_matches = numeric_matches and abs(float(stored[7]) - candidate[7]) <= 1e-8
+            if stored[5] is None or candidate[5] is None:
+                numeric_matches = numeric_matches and stored[5] is None and candidate[5] is None
+            else:
+                numeric_matches = numeric_matches and abs(float(stored[5]) - candidate[5]) <= 1e-10
+            if not exact_matches or not numeric_matches:
+                raise ValueError(
+                    f"Valuation revision detected for {asset.ticker} on {valuation_date}"
+                )
+            continue
+        rows.append(
+            (
+                asset.asset_id,
+                valuation_date,
+                *candidate,
+                METHODOLOGY_VERSION,
+                run_id,
+            )
+        )
+    if rows:
+        connection.executemany(
+            "INSERT INTO asset_valuations "
+            "(asset_id, valuation_date, source_price_date, local_adjusted_close, "
+            "trading_currency, price_age_days, fx_source_date, usd_cad, fx_age_days, "
+            "cad_adjusted_value, valuation_calendar, methodology_version, source_run_id) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            rows,
+        )
+    return len(rows)
+
+
 def _load_returns(
     connection: duckdb.DuckDBPyConnection,
     asset: AssetSpec,
@@ -286,7 +551,7 @@ def _load_returns(
         return_date = pd.Timestamp(record["price_date"]).date()
         key = str(return_date)
         value = float(record["daily_return"])
-        return_source = str(record.get("return_source", "YAHOO_ADJUSTED"))
+        return_source = str(record.get("return_source", OBSERVED_RETURN_SOURCE))
         is_model_estimate = bool(record.get("is_model_estimate", False))
         if key in existing:
             stored_value, stored_source, stored_model_flag = existing[key]

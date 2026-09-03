@@ -1,22 +1,25 @@
 table fact_daily_returns
-	lineageTag: 6dda3b82-57c8-4087-a35c-3516975b28ed
+
+	lineageTag: f22e2e39-e020-52af-9ae0-992c66e49c8f
+
+
 
 	column portfolio_id
 		dataType: string
-		lineageTag: 4eb3fb19-1fad-41c7-82c9-dca5d1650f62
+		lineageTag: 9b5dbcee-7363-513b-91e0-b4eb81ea83ca
 		summarizeBy: none
 		sourceColumn: portfolio_id
 
 	column benchmark_portfolio_id
 		dataType: string
-		lineageTag: 603f1a97-363e-40c3-b96c-3c66d19bb77c
+		lineageTag: 8a6981c9-b7a0-58b3-97f2-6bbd9d8070ca
 		summarizeBy: none
 		sourceColumn: benchmark_portfolio_id
 
 	column return_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
-		lineageTag: 193988d1-1f7b-404e-829b-026a4c27768a
+		lineageTag: f84becdb-3a82-5c72-b13a-6c340eb1b79c
 		summarizeBy: none
 		sourceColumn: return_date
 
@@ -24,38 +27,38 @@ table fact_daily_returns
 
 	column portfolio_return
 		dataType: double
-		lineageTag: cee007b5-aa15-46f9-913f-ad4a58453fa2
+		lineageTag: c13fc13b-1b6e-5a03-979c-ba6f410c8a53
 		summarizeBy: none
 		sourceColumn: portfolio_return
 
 	column benchmark_return
 		dataType: double
-		lineageTag: a6cd2bf7-60ef-4ced-8caa-419f8774c6ab
+		lineageTag: 765dc766-280b-51de-a3ac-f8f32b5e1156
 		summarizeBy: none
 		sourceColumn: benchmark_return
 
 	column active_return
 		dataType: double
-		lineageTag: 3dba342b-c45b-493d-b6fe-d60232144f3e
+		lineageTag: b5afd67f-5b60-5967-af6f-836123656be4
 		summarizeBy: none
 		sourceColumn: active_return
 
 	column reporting_currency
 		dataType: string
-		lineageTag: 1928d52d-b7c6-4ded-b82a-40ac80b41d7b
+		lineageTag: 8d187336-42dd-51cb-b7f5-33278bf9f438
 		summarizeBy: none
 		sourceColumn: reporting_currency
 
 	column result_type
 		dataType: string
-		lineageTag: 5a71f818-f3d8-4faf-9479-31b5ee7c55ce
+		lineageTag: ef82a008-57c5-5a3f-81ed-a47cff3d6360
 		summarizeBy: none
 		sourceColumn: result_type
 
 	column weight_as_of_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
-		lineageTag: 8090b16f-784e-4f9d-bc03-f856b00a05b5
+		lineageTag: d60ff32e-71de-5dac-a9ee-add6e8b31067
 		summarizeBy: none
 		sourceColumn: weight_as_of_date
 
@@ -63,29 +66,36 @@ table fact_daily_returns
 
 	column rebalancing_assumption
 		dataType: string
-		lineageTag: 4e013f4e-2208-43a8-91aa-cb033bd8428b
+		lineageTag: 7c67b1ea-2186-557f-8313-77f9d2b2cf1c
 		summarizeBy: none
 		sourceColumn: rebalancing_assumption
 
 	column sample_mode
 		dataType: string
-		lineageTag: 491352a6-71e5-4e00-bf13-6638a8ac8dc8
+		lineageTag: 3fce8b20-cfd7-5129-9a0c-3e5137553cc1
 		summarizeBy: none
 		sourceColumn: sample_mode
 
+	column source_return_methodology_version
+		dataType: string
+		lineageTag: 466f7151-14df-5f7f-a1a6-9dbcc605a3ef
+		summarizeBy: none
+		sourceColumn: source_return_methodology_version
+
 	column methodology_version
 		dataType: string
-		lineageTag: 50b1c5f4-8c08-48a6-9313-f0888b714d43
+		lineageTag: dd76f097-57f3-5e6c-b88a-bee6df7ca6ca
 		summarizeBy: none
 		sourceColumn: methodology_version
+
+
 
 	partition fact_daily_returns = m
 		mode: import
 		source =
-				let
-					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_daily_returns.csv")), [Delimiter = ",", Columns = 12, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
-					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"portfolio_id", type text}, {"benchmark_portfolio_id", type text}, {"return_date", type date}, {"portfolio_return", type number}, {"benchmark_return", type number}, {"active_return", type number}, {"reporting_currency", type text}, {"result_type", type text}, {"weight_as_of_date", type date}, {"rebalancing_assumption", type text}, {"sample_mode", type text}, {"methodology_version", type text}}, "en-CA")
-				in
-					TypedColumns
-
+			let
+				Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_daily_returns.csv")), [Delimiter = ",", Columns = 13, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"portfolio_id", type text}, {"benchmark_portfolio_id", type text}, {"return_date", type date}, {"portfolio_return", type number}, {"benchmark_return", type number}, {"active_return", type number}, {"reporting_currency", type text}, {"result_type", type text}, {"weight_as_of_date", type date}, {"rebalancing_assumption", type text}, {"sample_mode", type text}, {"source_return_methodology_version", type text}, {"methodology_version", type text}}, "en-CA")
+			in
+				TypedColumns

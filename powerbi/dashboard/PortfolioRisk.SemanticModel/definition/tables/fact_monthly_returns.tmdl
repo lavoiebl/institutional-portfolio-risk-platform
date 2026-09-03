@@ -1,16 +1,19 @@
 table fact_monthly_returns
-	lineageTag: 783e7e88-54a1-473a-92db-4e9d43e5172d
+
+	lineageTag: 55131ec5-5866-5763-b4d8-bb1c46850737
+
+
 
 	column portfolio_id
 		dataType: string
-		lineageTag: 2a1ffca6-229e-4a0d-adbc-12fe04e7d748
+		lineageTag: 5397a903-949a-58ab-b53a-d1630be628b2
 		summarizeBy: none
 		sourceColumn: portfolio_id
 
 	column month_start
 		dataType: dateTime
 		formatString: yyyy-mm-dd
-		lineageTag: d07ba44e-6b9b-4590-b251-21877437a2e6
+		lineageTag: 5a9042a4-5540-5b68-82ad-481d07316f4e
 		summarizeBy: none
 		sourceColumn: month_start
 
@@ -18,32 +21,32 @@ table fact_monthly_returns
 
 	column portfolio_return
 		dataType: double
-		lineageTag: ba4a894c-0436-4da1-a973-aeee55f9e502
+		lineageTag: 9124da75-144e-5d2e-8613-617f137a40d9
 		summarizeBy: none
 		sourceColumn: portfolio_return
 
 	column benchmark_return
 		dataType: double
-		lineageTag: cebc4b1d-05f1-4004-b4f9-28e5d9b536e4
+		lineageTag: f70f7af9-b103-5bd3-a856-3d8cb3478244
 		summarizeBy: none
 		sourceColumn: benchmark_return
 
 	column reporting_currency
 		dataType: string
-		lineageTag: 0e80e40c-d32a-4e31-b81f-f969a0ae43cd
+		lineageTag: 18d5a689-6966-5381-a267-78ee5c3f1fb5
 		summarizeBy: none
 		sourceColumn: reporting_currency
 
 	column result_type
 		dataType: string
-		lineageTag: a4427964-227e-4f67-aa73-a773ed978939
+		lineageTag: 7d412b8c-7ed4-5f94-a7a3-68d3a01437f2
 		summarizeBy: none
 		sourceColumn: result_type
 
 	column weight_as_of_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
-		lineageTag: 67349745-b695-4f03-b5ae-efba3c66aab7
+		lineageTag: 1bd6e59f-abbf-521a-a320-44c1551ebd6e
 		summarizeBy: none
 		sourceColumn: weight_as_of_date
 
@@ -51,29 +54,36 @@ table fact_monthly_returns
 
 	column rebalancing_assumption
 		dataType: string
-		lineageTag: 989ced4b-e0b1-40f3-aa36-8a33d712006c
+		lineageTag: 77bc5e1b-4621-51da-8cc0-f8a8f41bb4dc
 		summarizeBy: none
 		sourceColumn: rebalancing_assumption
 
 	column sample_mode
 		dataType: string
-		lineageTag: 26006a8c-a4ea-4c10-bb29-b780981ba302
+		lineageTag: 24331508-a403-505a-8267-d429af86180b
 		summarizeBy: none
 		sourceColumn: sample_mode
 
+	column source_return_methodology_version
+		dataType: string
+		lineageTag: 8817e859-dd8b-5b2d-925d-2f1911c56804
+		summarizeBy: none
+		sourceColumn: source_return_methodology_version
+
 	column methodology_version
 		dataType: string
-		lineageTag: ebdf4baa-88e8-4959-ab53-215eab4a6f99
+		lineageTag: 58d6b90a-501f-59a3-b1b9-148eade6824e
 		summarizeBy: none
 		sourceColumn: methodology_version
+
+
 
 	partition fact_monthly_returns = m
 		mode: import
 		source =
-				let
-					Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_monthly_returns.csv")), [Delimiter = ",", Columns = 10, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
-					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-					TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"portfolio_id", type text}, {"month_start", type date}, {"portfolio_return", type number}, {"benchmark_return", type number}, {"reporting_currency", type text}, {"result_type", type text}, {"weight_as_of_date", type date}, {"rebalancing_assumption", type text}, {"sample_mode", type text}, {"methodology_version", type text}}, "en-CA")
-				in
-					TypedColumns
-
+			let
+				Source = Csv.Document(Binary.Buffer(File.Contents(ExportFolder & "\fact_monthly_returns.csv")), [Delimiter = ",", Columns = 11, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"portfolio_id", type text}, {"month_start", type date}, {"portfolio_return", type number}, {"benchmark_return", type number}, {"reporting_currency", type text}, {"result_type", type text}, {"weight_as_of_date", type date}, {"rebalancing_assumption", type text}, {"sample_mode", type text}, {"source_return_methodology_version", type text}, {"methodology_version", type text}}, "en-CA")
+			in
+				TypedColumns

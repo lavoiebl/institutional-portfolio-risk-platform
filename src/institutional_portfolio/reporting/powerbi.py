@@ -15,7 +15,7 @@ import duckdb
 
 from institutional_portfolio.database import resolve_database_path
 
-EXPORT_METHODOLOGY = "powerbi_export_v1"
+EXPORT_METHODOLOGY = "powerbi_export_v2"
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 
 
@@ -187,6 +187,7 @@ POWERBI_EXPORT_CONTRACTS = (
             "weight_as_of_date",
             "rebalancing_assumption",
             "sample_mode",
+            "source_return_methodology_version",
             "methodology_version",
         ),
         ("portfolio_id", "return_date", "sample_mode", "methodology_version"),
@@ -204,6 +205,7 @@ POWERBI_EXPORT_CONTRACTS = (
             "weight_as_of_date",
             "rebalancing_assumption",
             "sample_mode",
+            "source_return_methodology_version",
             "methodology_version",
         ),
         ("portfolio_id", "month_start", "sample_mode", "methodology_version"),
@@ -227,6 +229,7 @@ POWERBI_EXPORT_CONTRACTS = (
             "reporting_currency",
             "annualization_factor",
             "risk_free_series_id",
+            "source_return_methodology_version",
             "methodology_version",
         ),
         ("portfolio_id", "as_of_date", "sample_mode", "metric_name", "methodology_version"),
@@ -412,6 +415,7 @@ POWERBI_EXPORT_CONTRACTS = (
             "status",
             "recommendation",
             "rule_version",
+            "assumed_reset_date",
             "drift_return_start_date",
             "drift_observation_count",
             "snapshot_type",

@@ -141,6 +141,7 @@ def test_zero_cash_risk_budget_is_applied_to_risky_assets() -> None:
         [1 / 7] * 7, abs=1e-6
     )
     assert risk_shares["CBIL"] == pytest.approx(0.0, abs=1e-7)
+    assert result.solution_selection == "MIN_ZERO_BUDGET_WEIGHT_WITHIN_SOLVER_TOLERANCE"
 
 
 def test_optimizer_specific_constraints_are_valid_and_broader() -> None:
@@ -151,6 +152,7 @@ def test_optimizer_specific_constraints_are_valid_and_broader() -> None:
         risk_budgets=RISKY_ASSET_RISK_BUDGETS,
     )
     assert sum(result.weights) == pytest.approx(1.0)
+    assert result.solution_selection == "MIN_ZERO_BUDGET_WEIGHT_WITHIN_SOLVER_TOLERANCE"
     assert result.maximum_weight <= 0.40 + 1e-6
     policy_vti_minimum = next(
         bound.minimum for bound in POLICY_PORTFOLIO.asset_bounds if bound.asset_id == "VTI"

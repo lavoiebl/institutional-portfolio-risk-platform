@@ -40,6 +40,7 @@ class IngestionSummary:
 
     source_run_id: str
     price_rows_inserted: int
+    valuation_rows_inserted: int
     return_rows_inserted: int
     reference_rate_rows_inserted: int
     assets_loaded: int
