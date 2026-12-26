@@ -1,18 +1,38 @@
 # Institutional Multi-Asset Portfolio Construction and Risk Platform
 
-A Python, DuckDB, SQL, and Power BI project for constructing, comparing, monitoring, and
-stress-testing multi-asset portfolios from a CAD reporting perspective.
-
 ## Overview
 
-I built this project to explore a transparent and reproducible portfolio process. The pipeline
-validates market data, constructs five portfolio designs, calculates performance and risk,
-evaluates stress scenarios, produces rebalancing recommendations, and exports a reporting model
-for Power BI.
+I built this project to explore how different portfolio allocations trade off return and downside
+risk for a Canadian investor. I compared four allocations with a diversified 60/40 benchmark over
+2,644 Canadian valuation intervals from January 2016 to July 2026.
 
-The focus is portfolio-level allocation and risk management rather than security selection or
-return forecasting. Finance calculations live in reusable Python modules and explicit DuckDB
-views; Power BI is the presentation layer.
+The minimum-volatility portfolio lost less from peak to trough than the benchmark (15.01% versus
+21.23%), but it also earned a lower annualized return (5.11% versus 8.73%). I estimated its weights
+using data from within the evaluation period, so this comparison describes an in-sample trade-off.
+
+The [portfolio review](reports/institutional_portfolio_review.md) covers the full comparison,
+benchmark-relative results, and limitations. The analysis runs in Python and SQL (DuckDB), with
+Power BI for exploring the results.
+
+## Selected results
+
+Historical constant-weight results for January 6, 2016 through July 17, 2026. Both optimized
+portfolios were evaluated in sample.
+
+| Portfolio | Annualized return | Annualized volatility | Sharpe | Maximum drawdown |
+|---|---:|---:|---:|---:|
+| Diversified 60/40 | 8.73% | 10.17% | 0.69 | -21.23% |
+| Policy | 8.92% | 9.73% | 0.73 | -21.12% |
+| Risk parity | 6.20% | 7.47% | 0.59 | -16.84% |
+| Minimum volatility | 5.11% | 6.40% | 0.51 | -15.01% |
+| Defensive | 7.80% | 7.70% | 0.77 | -16.87% |
+
+In the backtest, the 60/40 benchmark lost more than its forecast loss threshold on 141 of 2,392
+intervals (5.9% versus 5% expected). The difference fell just short of statistical significance
+at the 5% level in the Kupiec coverage test (*p* = 0.0506).
+
+The 60/40 drift monitor flagged one bond holding outside its target band. The proposed rebalance
+would require 4.42% turnover at an estimated cost of 0.45 basis points.
 
 ## Highlights
 
@@ -64,17 +84,23 @@ provider data.
 | Real estate | XRE.TO | Real-asset exposure |
 | Cash / T-bills | CBIL.TO | Liquidity and capital preservation |
 
-VTI and BND are modeled as unhedged CAD returns by causally aligning adjusted price and USD/CAD
-levels to a governed Canadian valuation calendar before calculating returns. Before CBIL history
-begins, the core sample uses a separately flagged cash estimate derived from lagged Bank of Canada
-three-month Treasury-bill yields. A shorter all-observed sample is retained as a robustness check.
-
 ## Methodology
 
+Canadian and U.S. markets sometimes close on different days. To calculate unhedged CAD returns
+for VTI and BND, I aligned adjusted prices and USD/CAD exchange rates to Canadian valuation
+dates first, using observations dated on or before each valuation date. That carries U.S. price
+moves on Canadian holidays into the next Canadian valuation interval.
+
+To extend the comparison to years before the cash ETF (CBIL) launched, I estimated cash returns
+from lagged Bank of Canada three-month Treasury bill yields and flagged those returns as modeled.
+I repeated the comparison over 817 intervals using only observed ETF returns. That check also
+covers a shorter, more recent period, so differences can reflect the sample period as well as
+the cash treatment.
+
 The portfolio definitions are long-only and fully invested. Strategic portfolios use fixed
-weights; risk parity and minimum volatility use a 504-interval covariance estimate with 25%
-diagonal shrinkage after sensitivity analysis across multiple windows and shrinkage levels.
-Optimized histories are explicitly labeled as in-sample backcasts.
+weights. For risk parity and minimum volatility, I tested nine combinations of estimation windows
+and covariance shrinkage. The reported allocations use the middle setting for both inputs
+(504 intervals and 25% diagonal shrinkage).
 
 Performance uses 252 Canadian valuation intervals for annualization. The baseline tail-risk model
 is 95% one-interval historical VaR and expected shortfall using the previous 252 returns. Stress
@@ -91,36 +117,14 @@ Detailed assumptions are documented in:
 - [Stress testing and rebalancing](reports/stress_and_rebalancing.md)
 - [Data dictionary](data_dictionary.md)
 
-## Selected results
-
-The primary analysis uses 2,644 Canadian valuation intervals from 2016-01-06 through 2026-07-17.
-These are historical backcasts and model estimates, not forecasts.
-
-| Portfolio | Annualized return | Annualized volatility | Sharpe | Maximum drawdown |
-|---|---:|---:|---:|---:|
-| Diversified 60/40 | 8.73% | 10.17% | 0.69 | -21.23% |
-| Policy | 8.92% | 9.73% | 0.73 | -21.12% |
-| Risk parity | 6.20% | 7.47% | 0.59 | -16.84% |
-| Minimum volatility | 5.11% | 6.40% | 0.51 | -15.01% |
-| Defensive | 7.80% | 7.70% | 0.77 | -16.87% |
-
-None of the five portfolios rejects unconditional 5% VaR coverage in the core sample. The 60/40
-result is borderline (`p = 0.0506`), and non-rejection is not treated as model approval. The
-current 60/40 annual-reset drift monitor flags one bond sleeve and proposes a full reset with 4.42% turnover
-and an estimated cost of 0.45 basis points.
-
-The [portfolio review](reports/institutional_portfolio_review.md) discusses the results,
-trade-offs, and limitations in more detail.
-
 ## Power BI dashboard
 
 The source-controlled Power BI Project contains seven pages: Executive Overview, Asset Allocation,
 Performance, Risk Dashboard, Risk Contribution, Stress Testing, and Rebalancing.
 
-![Synthetic Power BI Executive Overview](docs/images/powerbi-synthetic/executive-overview.png)
+The screenshots use synthetic data to demonstrate the report design.
 
-The committed screenshots use deterministic generated inputs and are visibly labeled
-`SYNTHETIC`; they demonstrate the report design and are not observed investment results.
+![Synthetic Power BI Executive Overview](docs/images/powerbi-synthetic/executive-overview.png)
 
 [Asset Allocation](docs/images/powerbi-synthetic/asset-allocation.png) ·
 [Performance](docs/images/powerbi-synthetic/performance.png) ·
